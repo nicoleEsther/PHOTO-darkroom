@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Ascii darkroom</title>
-<meta name="claude:search" content="A photo to ASCII art converter. Drag a photo into the drop box, choose one from a folder, or paste a copied photo, and it is redrawn in text characters using a full shading ramp, blocks, dots, braille, stars, or your own characters, with width, brightness and contrast sliders you can also type into,, dithering, invert and colour controls. Quiet off-white studio look with grey bevelled monospace buttons, a grey window panel with a thin serif heading, and faint ASCII drawings scattered around. Creamy, thocky mechanical keyboard sounds on every button, with a switch to turn them off. Copy the text or save it as .txt or .png, with an optional transparent background. Save and copy buttons sit right under the art. Works on phones.">
+<meta name="claude:search" content="A photo to ASCII art converter. Drag a photo into the drop box, choose one from a folder, or paste a copied photo, and it is redrawn in text characters using a full shading ramp, blocks, dots, braille or your own characters, with width, brightness and contrast sliders you can also type into,, dithering, invert, colour, outline, sharpen, mirror, scanlines and vignette looks, and paper styles like terminal green, blueprint, sepia and riso pink. Quiet off-white studio look with grey bevelled monospace buttons, a grey window panel with a thin serif heading, and faint ASCII drawings scattered around. Creamy, thocky mechanical keyboard sounds on every button, with a switch to turn them off. Copy the text or save it as .txt or .png, with an optional transparent background. Save and copy buttons sit right under the art. Works on phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +87,8 @@ input[type=range]{width:100%;height:32px;accent-color:#6b6a66}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
 .tog .wide{grid-column:1/-1}
+.sub{margin:12px 0 8px;color:#55534f}
+#papers .b i{display:inline-block;width:12px;height:12px;margin-right:7px;border:1px solid rgba(0,0,0,.25);vertical-align:-1px}
 .tog input{accent-color:#3b6fd8;width:15px;height:15px}
 .drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
 .drop:hover,.drop.over{background:var(--blue);border-color:#5b86b0}
@@ -158,11 +160,17 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
         <div>
           <h2>Look</h2>
           <div class="tog">
-            <label><input type="checkbox" id="dither"> Dither</label>
-            <label><input type="checkbox" id="invert"> Invert</label>
-            <label><input type="checkbox" id="color"> Colour</label>
-            <label><input type="checkbox" id="dark"> Dark paper</label>
+            <label title="Spread shading into fine grain"><input type="checkbox" id="dither"> Dither</label>
+            <label title="Swap light and dark"><input type="checkbox" id="invert"> Invert</label>
+            <label title="Keep the photo's colours"><input type="checkbox" id="color"> Colour</label>
+            <label title="Draw only the outlines"><input type="checkbox" id="edges"> Outline</label>
+            <label title="Crisper detail"><input type="checkbox" id="sharpen"> Sharpen</label>
+            <label title="Flip left to right"><input type="checkbox" id="mirror"> Mirror</label>
+            <label title="Blank every other row, like an old screen"><input type="checkbox" id="scan"> Scanlines</label>
+            <label title="Fade out toward the edges"><input type="checkbox" id="vignette"> Vignette</label>
           </div>
+          <p class="sub">Paper</p>
+          <div class="chips" id="papers"></div>
         </div>
       </div>
     </div>
@@ -186,15 +194,17 @@ const RAMPS=[
   {id:'dots',name:'Dots',c:" .·•●"},
   {id:'braille',name:'Braille',c:null},
   {id:'lines',name:'Lines',c:" .-=≡"},
-  {id:'binary',name:'Binary',c:" 01"},
-  {id:'stars',name:'Stars',c:" .°o*☆★"}
+  {id:'binary',name:'Binary',c:" 01"}
 ];
 const $=id=>document.getElementById(id);
 const out=$('out'),sheet=$('sheet');
-const S={ramp:'fine',custom:'',cols:110,bri:0,con:15,dither:false,invert:false,color:false,dark:false,clear:false};
+const S={ramp:'fine',custom:'',cols:110,bri:0,con:15,dither:false,invert:false,color:false,dark:false,clear:false,edges:false,sharpen:false,mirror:false,scan:false,vignette:false,paper:'white'};
+const PAPERS=[{id:'white',name:'Paper',bg:'#f8f7f3',ink:'#2a2a28'},{id:'dark',name:'Dark',bg:'#161615',ink:'#efede7',dark:1},{id:'terminal',name:'Terminal',bg:'#0b130c',ink:'#7dff8f',dark:1},{id:'blueprint',name:'Blueprint',bg:'#1c4c8a',ink:'#eaf2ff',dark:1},{id:'sepia',name:'Sepia',bg:'#f0e2c6',ink:'#5a3a1d'},{id:'risograph',name:'Riso pink',bg:'#fbe6ea',ink:'#e2457a'}];
+const paperOf=()=>PAPERS.find(p=>p.id===S.paper)||PAPERS[0];
 let saved=null;try{saved=JSON.parse(localStorage.getItem('asciiDarkroom')||'null')}catch(e){}
 if(saved)Object.assign(S,saved);
-if(!RAMPS.some(r=>r.id===S.ramp))S.ramp='fine';else if(innerWidth<600)S.cols=80;
+if(!RAMPS.some(r=>r.id===S.ramp))S.ramp='fine';
+if(saved&&saved.dark&&!saved.paper)S.paper='dark';else if(innerWidth<600)S.cols=80;
 const save=()=>{try{localStorage.setItem('asciiDarkroom',JSON.stringify(S))}catch(e){}};
 let img=null,last={text:'',cols:0,rows:0,colors:null,lines:[]};
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -215,15 +225,23 @@ function convert(im,o){
   const cell=o.cell||.6,rows=Math.max(1,Math.round(across*ar*cell*L));
   const W=braille?across*2:across,H=braille?rows*4:rows;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
-  const d=g.getImageData(0,0,W,H).data;
+  const g=cv.getContext('2d',{willReadFrequently:true});if(o.mirror){g.translate(W,0);g.scale(-1,1)}g.drawImage(im,0,0,W,H);g.setTransform(1,0,0,1,0,0);
+  const d=g.getImageData(0,0,W,H).data,N=W*H;
+  let Lu=new Float32Array(N);
+  for(let i=0;i<N;i++){const p=i*4;Lu[i]=d[p+3]<10?255:.2126*d[p]+.7152*d[p+1]+.0722*d[p+2]}
+  const at=(A,x,y)=>A[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))];
+  if(o.sharpen){const B=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let t=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)t+=at(Lu,x+k,y+j);B[y*W+x]=Lu[y*W+x]+1.2*(Lu[y*W+x]-t/9)}Lu=B}
+  if(o.edges){const E=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const gx=at(Lu,x+1,y-1)+2*at(Lu,x+1,y)+at(Lu,x+1,y+1)-at(Lu,x-1,y-1)-2*at(Lu,x-1,y)-at(Lu,x-1,y+1);
+    const gy=at(Lu,x-1,y+1)+2*at(Lu,x,y+1)+at(Lu,x+1,y+1)-at(Lu,x-1,y-1)-2*at(Lu,x,y-1)-at(Lu,x+1,y-1);
+    E[y*W+x]=255-Math.min(255,Math.hypot(gx,gy)*.9)}Lu=E}
   const c=o.con*2.55,f=(259*(c+255))/(255*(259-c));
-  const I=new Float32Array(W*H);
-  for(let i=0;i<W*H;i++){const p=i*4;
-    if(d[p+3]<10){I[i]=0;continue}
-    let v=f*(.2126*d[p]+.7152*d[p+1]+.0722*d[p+2]-128)+128+o.bri*1.28;
+  const I=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    let v=f*(Lu[i]-128)+128+o.bri*1.28;
     if(o.invert)v=255-v;v=v<0?0:v>255?255:v;
-    I[i]=o.dark?v/255:1-v/255}
+    I[i]=o.dark?v/255:1-v/255;
+    if(o.vignette){const x=(i%W)/W-.5,y=Math.floor(i/W)/H-.5,r=Math.hypot(x,y)/.7071,fall=Math.min(1,Math.max(0,(r-.45)/.55));I[i]*=1-fall*fall*(3-2*fall)}}
   const n=braille?2:tiles.length,q=new Uint16Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,v=Math.min(1,Math.max(0,I[i]));
@@ -241,6 +259,7 @@ function convert(im,o){
       else{ch=tiles[q[r*W+k]];px=k;py=r}
       s+=ch;
       if(colors){const p=(py*W+px)*4,col=`rgb(${d[p]},${d[p+1]},${d[p+2]})`;for(const _ of ch)colors.push(col)}}
+    if(o.scan&&r%2)s=s.replace(/[^\n]/gu,braille?'\u2800':' ');
     lines.push(s)}
   return{lines,colors,cols:across*L,rows,cell,text:lines.join('\n')};
 }
@@ -346,10 +365,12 @@ function fit(){
 }
 const ro=new ResizeObserver(fit);ro.observe(sheet);
 
+function applyPaper(){const P=paperOf();S.dark=!!P.dark;sheet.style.background=P.bg;sheet.style.color=P.ink;
+  $('papers').innerHTML=PAPERS.map(p=>`<button type="button" class="b" data-p="${p.id}" aria-pressed="${p.id===P.id}"><i style="background:${p.bg};box-shadow:inset 0 0 0 3px ${p.bg},inset 0 0 0 12px ${p.ink}"></i>${p.name}</button>`).join('')}
 function sync(){
   for(const k of['cols','bri','con']){$(k).value=S[k];$(k+'V').value=S[k]}
-  for(const k of['dither','invert','color','dark','clear'])$(k).checked=S[k];
-  $('custom').value=S.custom;sheet.classList.toggle('dark',S.dark);chips();
+  for(const k of['dither','invert','color','edges','sharpen','mirror','scan','vignette','clear'])$(k).checked=S[k];
+  $('custom').value=S.custom;applyPaper();chips();
 }
 let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',2800)}
 
@@ -368,7 +389,8 @@ $('ramps').addEventListener('click',pick);
 $('custom').addEventListener('input',e=>{S.custom=e.target.value;chips();save();render()});
 let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 for(const k of['cols','bri','con'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();queue()});
-for(const k of['dither','invert','color','dark'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;sheet.classList.toggle('dark',S.dark);save();render()});
+for(const k of['dither','invert','color','edges','sharpen','mirror','scan','vignette'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
+$('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paper=b.dataset.p;applyPaper();save();render()});
 $('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a paper background.')});
 $('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 for(const l of document.querySelectorAll('label[for=file]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
@@ -409,8 +431,8 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 function toPNG(){
   const fs=14,cw=fs*(last.cell||.6),pd=28;
   const c=document.createElement('canvas');c.width=Math.ceil(last.cols*cw+pd*2);c.height=Math.ceil(last.rows*fs+pd*2);
-  const g=c.getContext('2d');if(!S.clear){g.fillStyle=S.dark?'#161615':'#f8f7f3';g.fillRect(0,0,c.width,c.height)}
-  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.textAlign='center';g.fillStyle=S.dark?'#efede7':'#2a2a28';
+  const g=c.getContext('2d');if(!S.clear){g.fillStyle=paperOf().bg;g.fillRect(0,0,c.width,c.height)}
+  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.textAlign='center';g.fillStyle=paperOf().ink;
   let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];g.fillText(ch,pd+x*cw+cw/2,pd+r*fs);x++}});
   return c;
 }

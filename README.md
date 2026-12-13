@@ -9,8 +9,9 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 `ascii/index.html` turns any photo into ASCII art, shaded with a full range of characters instead of just `@`.
 
 - Drag and drop a photo, choose one from a folder, or paste a copied photo
-- Character sets: Fine (about 70 characters), Classic, Blocks, Dots, Braille, Lines, Binary, Stars, or your own
-- Width, brightness and contrast sliders, plus dither, invert, photo colours and dark paper
+- Character sets: Fine (about 70 characters), Classic, Blocks, Dots, Braille, Lines, Binary, or your own
+- Width, brightness and contrast sliders, plus looks: dither, invert, colour, outline, sharpen, mirror, scanlines and vignette
+- Paper styles: paper, dark, terminal, blueprint, sepia and riso pink
 - Copy the text, or save it as `.txt` or `.png`, with or without a background
 - Works on phones
 
