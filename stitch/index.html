@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Stitch darkroom</title>
-<meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches (slide or type a number), the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, soft click sounds you can switch off, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
+<meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches (slide or type a number), the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, mechanical keyboard click sounds you can switch off, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -529,19 +529,34 @@ const show=()=>{if(btn){btn.textContent=on?'Sound on':'Sound off';btn.setAttribu
 let ac=null,last=0;
 function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
 function noise(a,dur){const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=a.createBufferSource();s.buffer=b;return s}
-function thock(soft){
-  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime,v=soft?.35:1;
-  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=soft?2600:1500;lp.Q.value=.7;lp.connect(a.destination);
-  const o=a.createOscillator(),g=a.createGain();o.type='triangle';
-  const f=(soft?520:230)*(0.94+Math.random()*.12);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+(soft?.03:.08));
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+(soft?.045:.11));
-  o.connect(g).connect(lp);o.start(t);o.stop(t+.13);
-  const n=noise(a,soft?.02:.03),bp=a.createBiquadFilter(),ng=a.createGain();bp.type='bandpass';bp.frequency.value=soft?3200:1900;bp.Q.value=.9;
-  ng.gain.value=.09*v;n.connect(bp).connect(ng).connect(lp);n.start(t);
+/* mechanical keyboard: sharp click, bottom-out clack, lighter release */
+function burst(a,t,dur,type,freq,q,gain,dest){const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f).connect(g).connect(dest);n.start(t);n.stop(t+dur+.01)}
+function tone(a,t,f0,f1,dur,gain,dest){const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.01)}
+function key(kind){
+  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime+.001,j=.92+Math.random()*.16;
+  const out=a.createGain();out.gain.value=.9;out.connect(a.destination);
+  if(kind==='down'){
+    burst(a,t,.006,'highpass',2600*j,.7,.55,out);          // switch click
+    burst(a,t+.004,.012,'bandpass',4800*j,2,.35,out);      // click shimmer
+    burst(a,t+.011,.028,'bandpass',1500*j,1.4,.42,out);    // bottom-out clack
+    tone(a,t+.011,420*j,210*j,.035,.07,out);               // case body
+  }else if(kind==='up'){
+    burst(a,t,.005,'highpass',3200*j,.7,.22,out);
+    burst(a,t+.003,.016,'bandpass',2400*j,1.6,.16,out);
+  }else{
+    burst(a,t,.004,'highpass',3800*j,.8,.2,out);           // slider tick
+  }
 }
+function thock(soft){key(soft?'tick':'down')}
 const hit='button,.b,.tog label,.clr,summary,.sw,.drop,[role=tab]';
-document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit))thock(false)},true);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit)){thock(false);held=1}},true);
+let held=null;
+document.addEventListener('pointerup',e=>{if(held){key('up');held=null}},true);
+document.addEventListener('pointercancel',()=>{held=null},true);
+document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))key('up')},true);
 document.addEventListener('input',e=>{if(e.target.type!=='range')return;const now=performance.now();if(now-last<45)return;last=now;thock(true)},true);
 if(btn)btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('darkroomSound',on?'on':'off')}catch(e){}show();if(on)thock(false)});
 }
