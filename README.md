@@ -7,7 +7,18 @@ It turns any photo into ASCII art, shaded with a full range of characters instea
 - Drag and drop a photo, choose one from a folder, or paste a copied photo
 - Character sets: Fine (about 70 characters), Classic, Blocks, Dots, Braille, Lines, Binary, Stars, or your own
 - Width, brightness and contrast sliders, plus dither, invert, photo colours and dark paper
-- Copy the text, or save it as `.txt` or `.png` (with an optional transparent background)
+- Copy the text, or save it as `.txt` or `.png`, with or without a background
 - Works on phones
 
-It's a single `index.html` with no build step. Open it in a browser, or turn on GitHub Pages for this repo.
+## Stitch darkroom
+
+`stitch/index.html` turns a photo into a counted cross stitch chart.
+
+- A stitched preview on Aida fabric, and a symbol chart with a bold line every 10 stitches
+- Width in stitches, 2 to 40 thread colours, and 11, 14, 16 or 18-count Aida, with the finished size and fabric to cut
+- A colour key with stitch counts; tap a square to change a thread
+- Save the chart or the preview as `.png`, with or without a background
+
+## Running it
+
+Each page is a single HTML file with no build step. Open it in a browser, or turn on GitHub Pages for this repo: the ASCII page is at the root and the stitch page is at `/stitch/`.

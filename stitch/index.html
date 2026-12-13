@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f0eb">
+<title>Stitch darkroom</title>
+<meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches, the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#cfe3f3;--aida:#f3efe6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%}
+button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #3b6fd8;outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;background:var(--btn);border:1px solid #9c9b97;border-radius:2px;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3,0 1px 0 rgba(0,0,0,.06);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.b:hover{background:#e6e5e1}.b:active{box-shadow:inset 0 2px 0 #b9b8b3}
+.b[aria-pressed=true]{background:var(--blue);border-color:#8ea9c0}
+@media(pointer:coarse){.b{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco canvas{position:absolute;opacity:.55}
+@media(max-width:860px){#deco canvas{opacity:.3}#deco canvas:nth-child(n+3){display:none}}
+nav{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(3vw,16px) 18px}
+.logo{font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo i{font:italic 400 25px/1 "Instrument Serif",serif;letter-spacing:0}
+.box{justify-self:end;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.box b{font-weight:500;letter-spacing:.1em}
+@media(max-width:860px){
+nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.box span{display:none}}
+@media(max-width:380px){.box{display:none}}
+</style>
+<div id="deco" aria-hidden="true"></div>
+<nav>
+  <div class="logo">STITCH<i>darkroom</i></div>
+  <div class="box"><span>Stitches:</span> <b id="dims"></b></div>
+</nav>
+<input type="file" id="file" accept="image/*" hidden>
+
+<style>
+main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(12px,4vh,48px) max(3vw,16px) 64px}
+.win{width:min(1120px,100%);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(20px,3.5vw,40px)}
+.win h1{font:400 clamp(30px,4vw,44px)/1.05 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
+.win h1 i{font-style:italic}
+.lede{max-width:64ch;margin:0 auto 22px;text-align:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;grid-template-areas:"view rtop" "view rbot";gap:20px 24px;align-items:start}
+.rtop{grid-area:rtop;display:grid;gap:8px}.rbot{grid-area:rbot;display:grid;gap:20px}.viewer{grid-area:view}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rtop" "view" "rbot";gap:16px}}
+@media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}}
+</style>
+<main>
+  <section class="win">
+    <h1>Photos, stitched<br><i>in thread</i></h1>
+    <p class="lede">Turn a picture into a counted cross stitch chart. Pick how many stitches wide and how many thread colours, then save the chart with its colour key.</p>
+
+    <div class="work">
+<style>
+.drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--blue);border-color:#5b86b0}
+.drop pre{margin:0;font:9px/1 "IBM Plex Mono",monospace;color:#8f8d87}
+.drop strong{font:400 22px/1.05 "Instrument Serif",serif;color:#3a3a37}
+.drop small{color:var(--mute);font-size:11px}
+.tc{display:none}
+@media(hover:none) and (pointer:coarse){.dk{display:none!important}.tc{display:block}span.tc{display:inline}}
+@media(max-width:860px){.drop{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:14px;gap:4px 14px}.drop pre{grid-row:1/4}.drop .b{grid-column:2;min-height:44px}}
+.prow{display:flex;gap:6px}
+.paste{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 10px;background:var(--paper);border:1px dashed #9c9b97;color:var(--mute);caret-color:transparent;font-size:11.5px;text-align:center;cursor:text;overflow:hidden;white-space:nowrap}
+.paste:empty::before{content:attr(data-ph)}
+.paste:focus{outline:none;border-style:solid;border-color:#5b86b0;background:var(--blue);color:var(--ink)}
+.paste:focus:empty::before{content:attr(data-on)}
+@media(pointer:coarse){.paste{min-height:44px}}
+</style>
+      <div class="rtop">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a photo: drop one here or choose one">
+<pre> x x   x x
+x x x x x x
+ x x x x x
+   x x x
+     x</pre>
+        <strong class="dk">Drag &amp; drop a photo</strong><strong class="tc">Add a photo</strong>
+        <small class="dk">JPG, PNG, WebP or GIF</small><small class="tc">From Photos, Camera or Files</small>
+        <span class="b" style="background:var(--btn)"><span class="dk">Choose from folder</span><span class="tc">Choose photo</span></span>
+      </div>
+      <div class="prow">
+        <div class="paste" id="paste" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="Paste a photo here" data-ph="Paste a copied photo here" data-on="Ctrl/Cmd+V, or long-press and Paste"></div>
+        <button class="b" id="pbtn">Paste</button>
+      </div>
+      </div>
+
+<style>
+.viewer{display:grid;gap:8px}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.sheet{background:#f3efe6;border:1px solid var(--edge);padding:0;line-height:0}
+#prev{display:block;width:100%;height:auto;image-rendering:auto}
+.patwrap{overflow:auto;max-height:min(72vh,820px);background:#fff;border:1px solid var(--edge);-webkit-overflow-scrolling:touch}
+.patwrap canvas{display:block}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.saves .b{min-height:44px}
+.sv{background:var(--blue)!important;border-color:#8ea9c0!important}
+[hidden]{display:none!important}
+.clr{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.clr input{accent-color:#3b6fd8;width:15px;height:15px}
+@media(pointer:coarse){.clr{min-height:46px}}
+.zoom{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:11px}
+.zoom .b{min-width:40px;padding:0}
+</style>
+      <div class="viewer">
+        <div class="vbar">
+          <div class="seg" role="tablist">
+            <button class="b" id="tPrev" aria-pressed="true">Stitched preview</button>
+            <button class="b" id="tPat" aria-pressed="false">Chart</button>
+          </div>
+          <div class="zoom" id="zoomBox" hidden>Zoom <button class="b" id="zOut" aria-label="Zoom out">−</button><button class="b" id="zIn" aria-label="Zoom in">+</button></div>
+        </div>
+        <div class="sheet" id="pvBox"><canvas id="prev" aria-label="Stitched preview"></canvas></div>
+        <div class="patwrap" id="patBox" hidden><canvas id="pat" aria-label="Cross stitch chart"></canvas></div>
+        <div class="cap"><span id="meta">Sample image, upload your own to replace it</span><span id="size"></span></div>
+        <div class="saves">
+          <button class="b sv" id="savePat">Save chart</button>
+          <button class="b sv" id="savePrev">Save preview</button>
+        </div>
+        <label class="clr"><input type="checkbox" id="clear"> Transparent PNG background</label>
+      </div>
+
+<style>
+.ctl{display:grid;gap:18px}
+.ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
+.row{display:grid;grid-template-columns:82px minmax(0,1fr) 38px;align-items:center;gap:8px}
+.row output{text-align:right;color:var(--mute)}
+input[type=range]{width:100%;height:32px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#a6a5a0;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--btn);border:1px solid #8a8984;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:4px;background:#a6a5a0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--btn);border:1px solid #8a8984}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .b{min-height:32px;padding:0 12px;font-size:10.5px}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.tog .wide{grid-column:1/-1}
+.tog input{accent-color:#3b6fd8;width:15px;height:15px}
+@media(pointer:coarse){.chips .b{min-height:42px}.tog label{min-height:46px;font-size:13px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}}
+</style>
+      <div class="rbot">
+      <div class="ctl">
+        <div>
+          <h2>Size</h2>
+          <div class="row"><label for="w">Width</label><input type="range" id="w" min="10" max="200" value="60"><output id="wV"></output></div>
+          <p style="margin:8px 0 6px;color:#55534f">Aida count</p>
+          <div class="chips" id="aida"></div>
+        </div>
+        <div>
+          <h2>Thread colours</h2>
+          <div class="row"><label for="k">Colours</label><input type="range" id="k" min="2" max="40" value="12"><output id="kV"></output></div>
+          <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="-60" max="60" value="0"><output id="briV"></output></div>
+          <div class="row"><label for="sat">Saturation</label><input type="range" id="sat" min="-100" max="100" value="10"><output id="satV"></output></div>
+        </div>
+        <div>
+          <h2>Options</h2>
+          <div class="tog">
+            <label><input type="checkbox" id="dither"> Dither</label>
+            <label><input type="checkbox" id="bw"> B&amp;W chart</label>
+            <label class="wide"><input type="checkbox" id="skip"> Leave light areas unstitched</label>
+          </div>
+          <div class="row" style="margin-top:6px"><label for="thr">Lightness</label><input type="range" id="thr" min="150" max="254" value="235"><output id="thrV"></output></div>
+        </div>
+      </div>
+
+<style>
+.key h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px}
+.sw{position:relative;aspect-ratio:1;border:1px solid #8a8984;cursor:pointer;display:grid;place-items:center;font:14px "IBM Plex Mono","Segoe UI Symbol",sans-serif}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sw:focus-within{outline:2px solid #3b6fd8;outline-offset:1px}
+details{margin-top:10px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;cursor:pointer;list-style:none;font-size:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:16px}
+details[open] summary::after{content:"−"}
+.list{display:grid;gap:3px;margin-top:6px}
+.th{display:grid;grid-template-columns:22px 22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 8px;background:var(--paper);border:1px solid #c9c8c3;font-size:12px}
+.th i{width:22px;height:22px;border:1px solid #8a8984}
+.th b{font-weight:400;text-align:center;font-family:"IBM Plex Mono","Segoe UI Symbol",sans-serif}
+.th output{color:var(--mute)}
+.keyfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:var(--mute);font-size:11px}
+.keyfoot .b{min-height:32px;font-size:10px;padding:0 10px}
+#toast{min-height:20px;text-align:center;margin-top:10px;color:#3b6fd8}
+dialog{border:1px solid var(--edge);background:var(--panel);padding:20px;max-width:min(92vw,900px);max-height:90vh;overflow:auto}
+dialog img{background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;max-width:100%;max-height:68vh;margin:12px auto;border:1px solid var(--edge)}
+dialog::backdrop{background:rgba(242,240,235,.75)}
+</style>
+      <div class="key">
+        <h2>Colour key</h2>
+        <div class="sws" id="sws"></div>
+        <details id="codes"><summary>Show colour codes</summary><div class="list" id="list"></div></details>
+        <div class="keyfoot"><span>Tap a square to change a thread.</span><button class="b" id="resetCol">Reset</button></div>
+      </div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div style="text-align:center">Right-click or long-press the image to save it.</div>
+  <img id="dlgImg" alt="Saved image">
+  <form method="dialog" style="text-align:center"><button class="b">Close</button></form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AIDA=[11,14,16,18];
+const SYM=Array.from('●■▲◆★♥✚✖○□△◇☆♡♣♠+×#%@&=~/<>?!ZXSNOVUTYKHAEMW');
+const DEF={w:60,k:12,bri:0,sat:10,aida:14,dither:false,bw:false,skip:true,thr:235,view:'prev',zoom:18,over:{},clear:false};
+const S={...DEF,over:{}};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('stitchDarkroom')||'null')}catch(e){}
+if(saved)Object.assign(S,saved);else if(innerWidth<600)S.w=44;
+const save=()=>{try{localStorage.setItem('stitchDarkroom',JSON.stringify(S))}catch(e){}};
+let img=null,R=null; // R: {W,H,grid:Int16Array,base:[hex],counts:[n]}
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=([r,g,b])=>.2126*r+.7152*g+.0722*b;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const dist=(a,b)=>{const dr=a[0]-b[0],dg=a[1]-b[1],db=a[2]-b[2];return 2*dr*dr+4*dg*dg+3*db*db};
+
+/* picture -> stitches */
+function stitch(im){
+  const ar=(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
+  const W=S.w,H=Math.max(1,Math.round(W*ar));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data,N=W*H;
+  const px=new Float32Array(N*3),use=new Uint8Array(N);
+  const s=1+S.sat/100;
+  for(let i=0;i<N;i++){
+    let r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const a=d[i*4+3];
+    if(a<128){use[i]=0;continue}
+    const l=.299*r+.587*gg+.114*b;
+    r=l+(r-l)*s+S.bri;gg=l+(gg-l)*s+S.bri;b=l+(b-l)*s+S.bri;
+    r=Math.max(0,Math.min(255,r));gg=Math.max(0,Math.min(255,gg));b=Math.max(0,Math.min(255,b));
+    px[i*3]=r;px[i*3+1]=gg;px[i*3+2]=b;
+    use[i]=S.skip&&Math.min(r,gg,b)>=S.thr?0:1;
+  }
+  // k-means++ on the stitched pixels
+  const idx=[];for(let i=0;i<N;i++)if(use[i])idx.push(i);
+  const K=Math.min(S.k,Math.max(1,idx.length));
+  const rand=rng(7),C=[];
+  if(idx.length){
+    const p0=idx[Math.floor(rand()*idx.length)];C.push([px[p0*3],px[p0*3+1],px[p0*3+2]]);
+    const D=new Float64Array(idx.length).fill(Infinity);
+    while(C.length<K){let tot=0;const c=C[C.length-1];
+      for(let j=0;j<idx.length;j++){const i=idx[j],v=dist([px[i*3],px[i*3+1],px[i*3+2]],c);if(v<D[j])D[j]=v;tot+=D[j]}
+      if(!tot)break;let r=rand()*tot,j=0;for(;j<idx.length-1;j++){r-=D[j];if(r<=0)break}
+      const i=idx[j];C.push([px[i*3],px[i*3+1],px[i*3+2]])}
+    const lab=new Int16Array(idx.length);
+    for(let it=0;it<12;it++){
+      const sum=C.map(()=>[0,0,0,0]);let moved=0;
+      for(let j=0;j<idx.length;j++){const i=idx[j],p=[px[i*3],px[i*3+1],px[i*3+2]];let best=0,bd=Infinity;
+        for(let c=0;c<C.length;c++){const v=dist(p,C[c]);if(v<bd){bd=v;best=c}}
+        if(lab[j]!==best){lab[j]=best;moved++}const q=sum[best];q[0]+=p[0];q[1]+=p[1];q[2]+=p[2];q[3]++}
+      sum.forEach((q,c)=>{if(q[3])C[c]=[q[0]/q[3],q[1]/q[3],q[2]/q[3]]});
+      if(!moved&&it)break}
+  }
+  const base=C.map(c=>hex(...c)),pal=base.map(h=>rgb(h));
+  // map every stitch to its nearest thread, with optional Floyd–Steinberg
+  const grid=new Int16Array(N).fill(-1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x;if(!use[i]||!pal.length)continue;
+    const p=[px[i*3],px[i*3+1],px[i*3+2]];let best=0,bd=Infinity;
+    for(let c=0;c<pal.length;c++){const v=dist(p,pal[c]);if(v<bd){bd=v;best=c}}
+    grid[i]=best;
+    if(S.dither){const e=[p[0]-pal[best][0],p[1]-pal[best][1],p[2]-pal[best][2]];
+      const add=(j,f)=>{if(!use[j])return;for(let k=0;k<3;k++)px[j*3+k]+=e[k]*f};
+      if(x+1<W)add(i+1,7/16);if(y+1<H){if(x>0)add(i+W-1,3/16);add(i+W,5/16);if(x+1<W)add(i+W+1,1/16)}}
+  }
+  // order threads by how much they're used, drop unused
+  const cnt=new Array(pal.length).fill(0);for(const v of grid)if(v>=0)cnt[v]++;
+  const order=cnt.map((n,i)=>i).filter(i=>cnt[i]).sort((a,b)=>cnt[b]-cnt[a]);
+  const remap=new Int16Array(pal.length).fill(-1);order.forEach((o,n)=>remap[o]=n);
+  for(let i=0;i<N;i++)if(grid[i]>=0)grid[i]=remap[grid[i]];
+  return{W,H,grid,base:order.map(o=>base[o]),counts:order.map(o=>cnt[o])};
+}
+const colours=()=>R.base.map(h=>S.over[h]||h);
+const shade=(h,f)=>{const c=rgb(h);return hex(...c.map(v=>f<0?v*(1+f):v+(255-v)*f))};
+
+/* stitched preview on Aida */
+function drawPreview(cv,cell,clear){
+  const {W,H,grid}=R,col=colours(),c=cell;
+  cv.width=W*c;cv.height=H*c;const g=cv.getContext('2d');
+  if(!clear)g.fillStyle='#f3efe6',g.fillRect(0,0,cv.width,cv.height);
+  if(c>=6&&!clear){g.fillStyle='#ddd5c6';for(let y=0;y<=H;y++)for(let x=0;x<=W;x++)g.fillRect(x*c-1,y*c-1,2,2)}
+  const p=c*.12,lw=Math.max(1,c*.3);
+  // matte cotton: two twisted plies, soft shadow, no shine
+  const fam=h=>({b:h,d:shade(h,-.1),l:shade(h,.07),t:shade(h,-.38)});
+  const top=col.map(fam),bot=col.map(h=>fam(shade(h,-.12)));
+  const detail=c>=7,twist=c>=11;
+  const leg=(x0,y0,x1,y1,f)=>{
+    const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+    g.lineCap='butt';
+    g.strokeStyle='rgba(40,30,20,.16)';g.lineWidth=lw*1.05;g.beginPath();g.moveTo(x0+.7,y0+.9);g.lineTo(x1+.7,y1+.9);g.stroke();
+    g.strokeStyle=f.b;g.lineWidth=lw;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+    if(!detail)return;
+    const o=lw*.24;g.lineWidth=lw*.4;
+    g.strokeStyle=f.d;g.beginPath();g.moveTo(x0+nx*o,y0+ny*o);g.lineTo(x1+nx*o,y1+ny*o);g.stroke();
+    g.strokeStyle=f.l;g.beginPath();g.moveTo(x0-nx*o,y0-ny*o);g.lineTo(x1-nx*o,y1-ny*o);g.stroke();
+    if(!twist)return;
+    g.strokeStyle=f.t;g.globalAlpha=.35;g.lineWidth=Math.max(.6,lw*.09);g.beginPath();
+    const step=lw*.55,h=lw*.5,ax=(nx+ux*.7),ay=(ny+uy*.7),an=Math.hypot(ax,ay);
+    for(let d=step*.6;d<L-step*.3;d+=step){const cx=x0+ux*d,cy=y0+uy*d;g.moveTo(cx-ax/an*h,cy-ay/an*h);g.lineTo(cx+ax/an*h,cy+ay/an*h)}
+    g.stroke();g.globalAlpha=1;
+  };
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=grid[y*W+x];if(v<0)continue;
+    const x0=x*c+p,y0=y*c+p,x1=x*c+c-p,y1=y*c+c-p;
+    leg(x0,y1,x1,y0,bot[v]);
+    leg(x0,y0,x1,y1,top[v])}
+}
+
+/* chart with symbols, a bold line every 10 and numbers */
+function drawChart(cv,cell,dpr,withKey,clear){
+  const {W,H,grid}=R,col=colours(),m=30;
+  const kRows=withKey?Math.ceil(col.length/3):0,kH=withKey?40+kRows*30:0;
+  const cw=m+W*cell+12,ch=m+H*cell+12+kH,wide=Math.max(cw,withKey?3*230+m:0);
+  cv.width=Math.ceil(wide*dpr);cv.height=Math.ceil(ch*dpr);cv.style.width=wide+'px';cv.style.height=ch+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  if(!clear){g.fillStyle='#fff';g.fillRect(0,0,wide,ch)}
+  const f=`${Math.round(cell*.68)}px "IBM Plex Mono","Segoe UI Symbol",sans-serif`;
+  g.textAlign='center';g.textBaseline='middle';g.font=f;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=grid[y*W+x];if(v<0)continue;
+    const X=m+x*cell,Y=m+y*cell;
+    if(!S.bw){g.fillStyle=col[v];g.fillRect(X,Y,cell,cell)}
+    g.fillStyle=S.bw?'#222':(lum(rgb(col[v]))>140?'#111':'#fff');
+    g.fillText(SYM[v%SYM.length],X+cell/2,Y+cell/2+.5)}
+  g.lineWidth=1;
+  for(let x=0;x<=W;x++){g.strokeStyle=x%10?'#cfccc5':'#3a3a37';g.lineWidth=x%10?1:1.6;g.beginPath();g.moveTo(m+x*cell+.5,m);g.lineTo(m+x*cell+.5,m+H*cell);g.stroke()}
+  for(let y=0;y<=H;y++){g.strokeStyle=y%10?'#cfccc5':'#3a3a37';g.lineWidth=y%10?1:1.6;g.beginPath();g.moveTo(m,m+y*cell+.5);g.lineTo(m+W*cell,m+y*cell+.5);g.stroke()}
+  g.strokeStyle='#3a3a37';g.lineWidth=2;g.strokeRect(m,m,W*cell,H*cell);
+  g.fillStyle='#55534f';g.font='11px "IBM Plex Mono",monospace';
+  for(let x=10;x<=W;x+=10)g.fillText(x,m+x*cell,m-12);
+  g.textAlign='right';for(let y=10;y<=H;y+=10)g.fillText(y,m-6,m+y*cell);
+  // centre marks
+  g.fillStyle='#c0392b';const cx=m+W/2*cell,cy=m+H/2*cell;
+  g.beginPath();g.moveTo(cx-5,m-4);g.lineTo(cx+5,m-4);g.lineTo(cx,m+2);g.fill();
+  g.beginPath();g.moveTo(m-4,cy-5);g.lineTo(m-4,cy+5);g.lineTo(m+2,cy);g.fill();
+  if(withKey){
+    let y0=m+H*cell+34;g.textAlign='left';g.fillStyle='#2a2a28';g.font='13px "IBM Plex Mono",monospace';
+    g.fillText(`Colour key  ·  ${W} × ${H} stitches  ·  ${S.aida}-count Aida`,m,y0);y0+=14;
+    col.forEach((h,i)=>{const cx=m+(i%3)*230,cy=y0+Math.floor(i/3)*30;
+      g.fillStyle=S.bw?'#fff':h;g.fillRect(cx,cy,24,22);g.strokeStyle='#888';g.lineWidth=1;g.strokeRect(cx+.5,cy+.5,24,22);
+      g.fillStyle=S.bw?'#222':(lum(rgb(h))>140?'#111':'#fff');g.textAlign='center';g.font='14px "IBM Plex Mono","Segoe UI Symbol",sans-serif';g.fillText(SYM[i%SYM.length],cx+12,cy+12);
+      g.textAlign='left';g.fillStyle='#2a2a28';g.font='12px "IBM Plex Mono",monospace';g.fillText(`${h}  ${R.counts[i]} st`,cx+32,cy+12)})
+  }
+}
+
+function sizeText(){
+  const i=R.W/S.aida,j=R.H/S.aida;
+  return `${(i).toFixed(1)} × ${(j).toFixed(1)} in (${(i*2.54).toFixed(1)} × ${(j*2.54).toFixed(1)} cm) on ${S.aida}-count · cut fabric ${(i+6).toFixed(1)} × ${(j+6).toFixed(1)} in`;
+}
+
+function keyUI(){
+  const col=colours();
+  $('sws').innerHTML=col.map((h,i)=>`<label class="sw" style="background:${h};color:${lum(rgb(h))>140?'#111':'#fff'}" title="${h} · ${R.counts[i]} stitches">${esc(SYM[i%SYM.length])}<input type="color" value="${h}" data-i="${i}" aria-label="Thread ${i+1}, ${h}. Change colour"></label>`).join('');
+  $('list').innerHTML=col.map((h,i)=>`<div class="th"><i style="background:${h}"></i><b>${esc(SYM[i%SYM.length])}</b><code>${h}</code><output>${R.counts[i]} st</output></div>`).join('');
+}
+const pv=$('prev'),pt=$('pat');
+function draw(){
+  if(!R)return;
+  if(S.view==='prev'){
+    const wpx=Math.max(200,$('pvBox').clientWidth-2)*(devicePixelRatio||1);
+    drawPreview(pv,Math.max(3,Math.min(40,Math.floor(Math.min(2400,wpx)/R.W))));
+  }else drawChart(pt,S.zoom,devicePixelRatio||1,false);
+  const n=R.counts.reduce((a,b)=>a+b,0);
+  $('dims').textContent=`${R.W} × ${R.H}`;
+  $('size').textContent=`${n.toLocaleString()} stitches · ${R.base.length} colours`;
+  $('meta').dataset.size=sizeText();$('meta').textContent=`${$('meta').dataset.name||'Sample'} · ${sizeText()}`;
+}
+function run(){if(!img)return;R=stitch(img);keyUI();draw()}
+let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;run()})};
+let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAnimationFrame(draw)});ro.observe($('pvBox'));
+
+function view(v){S.view=v;$('tPrev').setAttribute('aria-pressed',v==='prev');$('tPat').setAttribute('aria-pressed',v==='pat');
+  $('pvBox').hidden=v!=='prev';$('patBox').hidden=v!=='pat';$('zoomBox').hidden=v!=='pat';save();draw()}
+function sync(){
+  for(const k of['w','k','bri','sat','thr']){$(k).value=S[k];$(k+'V').textContent=S[k]}
+  for(const k of['dither','bw','skip','clear'])$(k).checked=S[k];
+  $('thr').disabled=!S.skip;
+  $('aida').innerHTML=AIDA.map(a=>`<button class="b" data-a="${a}" aria-pressed="${S.aida===a}">${a} ct</button>`).join('');
+}
+let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3000)}
+
+for(const k of['w','k','bri','sat','thr'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').textContent=S[k];save();queue()});
+for(const k of['dither','skip'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;$('thr').disabled=!S.skip;save();run()});
+$('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a background.')});
+$('bw').addEventListener('change',e=>{S.bw=e.target.checked;save();if(S.view!=='pat')view('pat');else draw()});
+$('aida').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.aida=+b.dataset.a;sync();save();draw()});
+$('tPrev').addEventListener('click',()=>view('prev'));$('tPat').addEventListener('click',()=>view('pat'));
+$('zIn').addEventListener('click',()=>{S.zoom=Math.min(36,S.zoom+4);save();draw()});
+$('zOut').addEventListener('click',()=>{S.zoom=Math.max(10,S.zoom-4);save();draw()});
+$('sws').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;S.over[R.base[i]]=e.target.value;const lb=e.target.parentNode;lb.style.background=e.target.value;lb.style.color=lum(rgb(e.target.value))>140?'#111':'#fff';const row=$('list').children[i];if(row){row.querySelector('i').style.background=e.target.value;row.querySelector('code').textContent=e.target.value}save();cancelAnimationFrame(rr);rr=requestAnimationFrame(draw)});
+$('codes').open=!!S.codes;$('codes').addEventListener('toggle',()=>{S.codes=$('codes').open;save()});
+$('resetCol').addEventListener('click',()=>{S.over={};save();keyUI();draw();toast('Thread colours reset.')});
+
+/* loading: drop, choose, paste */
+function loadSrc(src,name){const i=new Image();i.onload=()=>{img=i;S.over={};$('meta').dataset.name=name;run()};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
+function load(file){if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');loadSrc(URL.createObjectURL(file),file.name||'Pasted photo')}
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+for(const l of document.querySelectorAll('label[for=file]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+document.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over')});
+document.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+const pbox=$('paste');
+document.addEventListener('paste',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const cd=e.clipboardData,inBox=!!e.target.closest?.('#paste');
+  const it=[...(cd?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  const f=it?it.getAsFile():cd?.files?.[0];
+  if(f){e.preventDefault();load(f);pbox.textContent='';pbox.blur();return}
+  if(inBox){e.preventDefault();const m=(cd?.getData('text/html')||'').match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
+    if(m){loadSrc(m[1],'Pasted photo');pbox.blur()}else toast('There\'s no photo on the clipboard.')}
+});
+pbox.addEventListener('input',()=>{pbox.textContent=''});
+pbox.addEventListener('drop',e=>e.preventDefault());
+$('pbtn').addEventListener('click',async()=>{
+  try{const items=await navigator.clipboard.read();
+    for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);load(new File([b],'Pasted photo',{type:ty}));return}}
+    toast('There\'s no photo on the clipboard.')}
+  catch(e){pbox.focus();toast('Press Ctrl/Cmd+V, or long-press the box and tap Paste.')}
+});
+
+/* saving */
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
+function saveCanvas(cv,name){cv.toBlob(async b=>{
+  if(dl){try{await dl.save({filename:name,data:b});toast('Saved '+name);return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
+  $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')}
+$('savePat').addEventListener('click',()=>{if(!R)return;const c=document.createElement('canvas');drawChart(c,22,1,true,S.clear);saveCanvas(c,'cross-stitch-chart.png')});
+$('savePrev').addEventListener('click',()=>{if(!R)return;const c=document.createElement('canvas');drawPreview(c,Math.max(8,Math.min(24,Math.floor(2400/R.W))),S.clear);saveCanvas(c,'cross-stitch-preview.png')});
+
+/* sample: a strawberry */
+function sample(){
+  const c=document.createElement('canvas');c.width=400;c.height=420;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,400,420);
+  const gr=g.createRadialGradient(160,180,20,200,230,190);gr.addColorStop(0,'#ff6b6b');gr.addColorStop(.6,'#d7263d');gr.addColorStop(1,'#8e1b2b');
+  g.fillStyle=gr;g.beginPath();g.moveTo(200,400);g.bezierCurveTo(70,330,40,170,110,120);g.bezierCurveTo(160,90,240,90,290,120);g.bezierCurveTo(360,170,330,330,200,400);g.fill();
+  g.fillStyle='#ffe08a';for(let y=150;y<370;y+=34)for(let x=90;x<320;x+=36){const ox=(y/34|0)%2?18:0;g.beginPath();g.ellipse(x+ox,y,4,7,.3,0,7);g.fill()}
+  g.fillStyle='#3f8f3a';for(let i=0;i<6;i++){const a=Math.PI+i*Math.PI/5;g.beginPath();g.ellipse(200+Math.cos(a)*48,112+Math.sin(a)*22,46,14,a,0,7);g.fill()}
+  g.fillStyle='#2f6b2c';g.fillRect(194,40,12,70);
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(140,190,18,40,.5,0,7);g.fill();
+  return c;
+}
+
+/* faint stitched motifs in the background */
+function decorate(){
+  const M=[
+    {b:['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..','...XXX...','....X....'],c:'#c96a6a',css:'left:2%;top:20%'},
+    {b:['..X.X..','.XXXXX.','XXOXOXX','.XXXXX.','..XGX..','...G...','..GGG..'],c:'#8a7fb0',css:'right:4%;top:9%'},
+    {b:['...X...','..XXX..','XXXXXXX','.XXXXX.','.XX.XX.','X.....X'],c:'#c9a640',css:'right:3%;bottom:8%'},
+    {b:['X.X.X.X.X.X','.X.X.X.X.X.','X.X.X.X.X.X'],c:'#7aa0b8',css:'left:5%;bottom:12%'}
+  ];
+  $('deco').innerHTML='';
+  M.forEach(m=>{const s=9,w=m.b[0].length,h=m.b.length,c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.style.cssText=m.css;
+    const g=c.getContext('2d');g.lineCap='round';g.lineWidth=2.2;
+    m.b.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.')return;g.strokeStyle=ch==='O'?'#f2f0eb':ch==='G'?'#7f9a6a':m.c;
+      g.beginPath();g.moveTo(x*s+2,y*s+2);g.lineTo(x*s+s-2,y*s+s-2);g.moveTo(x*s+s-2,y*s+2);g.lineTo(x*s+2,y*s+s-2);g.stroke()}));
+    $('deco').appendChild(c)});
+}
+
+sync();view(S.view==='pat'?'pat':'prev');decorate();
+img=sample();$('meta').dataset.name='Sample';run();
+document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>
