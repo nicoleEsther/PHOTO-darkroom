@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Stitch darkroom</title>
-<meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches, the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
+<meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches (slide or type a number), the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, soft click sounds you can switch off, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,7 @@ nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(
 <div id="deco" aria-hidden="true"></div>
 <nav>
   <a class="logo" id="home" href="../" title="Back to home">STITCH<i>darkroom</i></a>
+  <button class="b" id="snd" aria-pressed="true">Sound on</button>
   <div class="box"><span>Stitches:</span> <b id="dims"></b></div>
 </nav>
 <input type="file" id="file" accept="image/*" hidden>
@@ -157,15 +158,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <div class="ctl">
         <div>
           <h2>Size</h2>
-          <div class="row"><label for="w">Width</label><input type="range" id="w" min="10" max="200" value="60"><output id="wV"></output></div>
+          <div class="row"><label for="w">Width</label><input type="range" id="w" min="10" max="200" value="60"><input type="number" id="wV" aria-label="Width, type a number"></div>
           <p style="margin:8px 0 6px;color:#55534f">Aida count</p>
           <div class="chips" id="aida"></div>
         </div>
         <div>
           <h2>Thread colours</h2>
-          <div class="row"><label for="k">Colours</label><input type="range" id="k" min="2" max="40" value="12"><output id="kV"></output></div>
-          <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="-60" max="60" value="0"><output id="briV"></output></div>
-          <div class="row"><label for="sat">Saturation</label><input type="range" id="sat" min="-100" max="100" value="10"><output id="satV"></output></div>
+          <div class="row"><label for="k">Colours</label><input type="range" id="k" min="2" max="40" value="12"><input type="number" id="kV" aria-label="Colours, type a number"></div>
+          <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="-60" max="60" value="0"><input type="number" id="briV" aria-label="Brightness, type a number"></div>
+          <div class="row"><label for="sat">Saturation</label><input type="range" id="sat" min="-100" max="100" value="10"><input type="number" id="satV" aria-label="Saturation, type a number"></div>
         </div>
         <div>
           <h2>Options</h2>
@@ -174,7 +175,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
             <label><input type="checkbox" id="bw"> B&amp;W chart</label>
             <label class="wide"><input type="checkbox" id="skip"> Leave light areas unstitched</label>
           </div>
-          <div class="row" style="margin-top:6px"><label for="thr">Lightness</label><input type="range" id="thr" min="150" max="254" value="235"><output id="thrV"></output></div>
+          <div class="row" style="margin-top:6px"><label for="thr">Lightness</label><input type="range" id="thr" min="150" max="254" value="235"><input type="number" id="thrV" aria-label="Lightness, type a number"></div>
         </div>
       </div>
 
@@ -395,14 +396,14 @@ let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAni
 function view(v){S.view=v;$('tPrev').setAttribute('aria-pressed',v==='prev');$('tPat').setAttribute('aria-pressed',v==='pat');
   $('pvBox').hidden=v!=='prev';$('patBox').hidden=v!=='pat';$('zoomBox').hidden=v!=='pat';save();draw()}
 function sync(){
-  for(const k of['w','k','bri','sat','thr']){$(k).value=S[k];$(k+'V').textContent=S[k]}
+  for(const k of['w','k','bri','sat','thr']){$(k).value=S[k];$(k+'V').value=S[k]}
   for(const k of['dither','bw','skip','clear'])$(k).checked=S[k];
   $('thr').disabled=!S.skip;
   $('aida').innerHTML=AIDA.map(a=>`<button class="b" data-a="${a}" aria-pressed="${S.aida===a}">${a} ct</button>`).join('');
 }
 let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3000)}
 
-for(const k of['w','k','bri','sat','thr'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').textContent=S[k];save();queue()});
+for(const k of['w','k','bri','sat','thr'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();queue()});
 for(const k of['dither','skip'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;$('thr').disabled=!S.skip;save();run()});
 $('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a background.')});
 $('bw').addEventListener('change',e=>{S.bw=e.target.checked;save();if(S.view!=='pat')view('pat');else draw()});
@@ -489,6 +490,61 @@ document.fonts?.ready.then(draw);
 </script>
 <script>
 {const h=document.getElementById('home');if(h&&!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:')h.href='https://claude.ai/artifact/8FxA1veTiMxwAHhzaawywR'}
+</script>
+<style>
+/* roomier layout, bigger controls, typed numbers */
+.win{width:min(1440px,100%)}
+main{padding-left:max(2vw,12px);padding-right:max(2vw,12px)}
+.work{grid-template-columns:minmax(0,1fr) 360px;column-gap:28px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+body{font-size:14px}
+.b{min-height:44px;padding:0 20px;font-size:12px}
+.chips .b{min-height:42px;padding:0 14px;font-size:11.5px}
+.tog label,.clr{min-height:46px;font-size:13.5px}
+.tog input,.clr input{width:18px;height:18px}
+.mid .b,.saves .b{min-height:54px;font-size:13px}
+.drop .b{min-height:46px}
+.paste{min-height:46px}
+.row{grid-template-columns:96px minmax(0,1fr) 72px;gap:10px;min-height:46px}
+.row input[type=number]{width:100%;height:38px;padding:0 8px;text-align:right;background:var(--paper);border:1px solid #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);font:16px "IBM Plex Mono",monospace;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-inner-spin-button{opacity:.6}
+.row input[type=number]:disabled{opacity:.5}
+nav{grid-template-columns:1fr auto auto!important}
+#snd{min-height:36px;padding:0 12px;font-size:10.5px}
+</style>
+<script>
+{
+/* type an exact number next to each slider */
+for(const n of document.querySelectorAll('.row input[type=number]')){
+  const r=document.getElementById(n.id.slice(0,-1));if(!r)continue;
+  n.min=r.min;n.max=r.max;n.step=r.step||1;n.value=r.value;n.disabled=r.disabled;
+  n.addEventListener('change',()=>{let v=Math.round(+n.value);if(!isFinite(v))v=+r.value;v=Math.max(+r.min,Math.min(+r.max,v));n.value=v;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()});
+  new MutationObserver(()=>{n.disabled=r.disabled}).observe(r,{attributes:true,attributeFilter:['disabled']});
+}
+/* soft, creamy click sounds */
+let on=true;try{on=localStorage.getItem('darkroomSound')!=='off'}catch(e){}
+const btn=document.getElementById('snd');
+const show=()=>{if(btn){btn.textContent=on?'Sound on':'Sound off';btn.setAttribute('aria-pressed',on)}};show();
+let ac=null,last=0;
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function noise(a,dur){const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=a.createBufferSource();s.buffer=b;return s}
+function thock(soft){
+  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime,v=soft?.35:1;
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=soft?2600:1500;lp.Q.value=.7;lp.connect(a.destination);
+  const o=a.createOscillator(),g=a.createGain();o.type='triangle';
+  const f=(soft?520:230)*(0.94+Math.random()*.12);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+(soft?.03:.08));
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+(soft?.045:.11));
+  o.connect(g).connect(lp);o.start(t);o.stop(t+.13);
+  const n=noise(a,soft?.02:.03),bp=a.createBiquadFilter(),ng=a.createGain();bp.type='bandpass';bp.frequency.value=soft?3200:1900;bp.Q.value=.9;
+  ng.gain.value=.09*v;n.connect(bp).connect(ng).connect(lp);n.start(t);
+}
+const hit='button,.b,.tog label,.clr,summary,.sw,.drop,[role=tab]';
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit))thock(false)},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('input',e=>{if(e.target.type!=='range')return;const now=performance.now();if(now-last<45)return;last=now;thock(true)},true);
+if(btn)btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('darkroomSound',on?'on':'off')}catch(e){}show();if(on)thock(false)});
+}
 </script>
 </body>
 </html>
