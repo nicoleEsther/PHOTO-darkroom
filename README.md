@@ -1,8 +1,12 @@
-# Ascii darkroom
+# Photo darkroom
 
-A website so that I can turn my sketches and photos into ASCII art.
+A website so that I can turn my sketches and photos into ASCII art and cross stitch patterns.
 
-It turns any photo into ASCII art, shaded with a full range of characters instead of just `@`.
+Live at https://nicoleesther.github.io/PHOTO-darkroom/
+
+## Ascii darkroom
+
+`ascii/index.html` turns any photo into ASCII art, shaded with a full range of characters instead of just `@`.
 
 - Drag and drop a photo, choose one from a folder, or paste a copied photo
 - Character sets: Fine (about 70 characters), Classic, Blocks, Dots, Braille, Lines, Binary, Stars, or your own
