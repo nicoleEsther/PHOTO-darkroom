@@ -73,6 +73,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 .sheet.dark{background:#161615;color:#efede7}
 .sheet.over{outline:2px dashed #3b6fd8;outline-offset:-8px}
 #out{margin:0;font-family:"IBM Plex Mono",ui-monospace,monospace;line-height:1;white-space:pre;overflow:hidden;min-height:220px}
+#out.grid i{display:inline-block;width:var(--cw);text-align:center;font-style:normal;overflow:visible}
 .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:11px}
 .ctl{display:grid;gap:18px}
 .ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
@@ -315,16 +316,23 @@ const meas=document.createElement('span');meas.setAttribute('aria-hidden','true'
 meas.style.cssText='position:absolute;left:-9999px;top:0;white-space:pre;line-height:1;font-size:100px;font-family:"IBM Plex Mono",ui-monospace,monospace';
 document.body.appendChild(meas);
 /* real width of one character, as a fraction of its line height, for the chosen set */
+/* width of each character the set uses; if they differ (borrowed glyphs like ★), lay every character in an equal slot */
+let grid=false,slot=.6;
 function cellW(){
-  const set=current(S),cs=set.braille?'\u2800\u28ff\u2847\u28b8':set.tiles.join('')||' ';
-  meas.textContent=cs.repeat(Math.ceil(60/Array.from(cs).length));
-  const w=meas.getBoundingClientRect().width/Array.from(meas.textContent).length/100;
-  return w>.2&&w<1.5?w:.6;
+  const set=current(S),chars=set.braille?['⠀','⣿']:[...new Set(set.tiles.join('')||' ')];
+  const ws=chars.map(c=>{meas.textContent=c.repeat(20);return meas.getBoundingClientRect().width/20/100}).filter(w=>w>.1&&w<2);
+  if(!ws.length){grid=false;return .6}
+  const mx=Math.max(...ws),mn=Math.min(...ws);
+  grid=mx-mn>.015;slot=mx;
+  return grid?mx:ws.reduce((x,y)=>x+y,0)/ws.length;
 }
 function render(){
   if(!img)return;
   last=convert(img,{...S,cell:cellW()});
-  if(last.colors){let h='',k=0;for(const ln of last.lines){for(const ch of ln)h+=`<span style="color:${last.colors[k++]}">${esc(ch)}</span>`;h+='\n'}out.innerHTML=h}
+  out.classList.toggle('grid',grid);out.style.setProperty('--cw',slot+'em');
+  if(last.colors||grid){let h='',k=0;
+    for(const ln of last.lines){for(const ch of ln){const c=last.colors?` style="color:${last.colors[k++]}"`:'';h+=grid?`<i${c}>${esc(ch)}</i>`:`<span${c}>${esc(ch)}</span>`}h+='\n'}
+    out.innerHTML=h}
   else out.textContent=last.text;
   $('dims').textContent=`${last.cols} × ${last.rows} characters`;
   fit();
@@ -402,8 +410,8 @@ function toPNG(){
   const fs=14,cw=fs*(last.cell||.6),pd=28;
   const c=document.createElement('canvas');c.width=Math.ceil(last.cols*cw+pd*2);c.height=Math.ceil(last.rows*fs+pd*2);
   const g=c.getContext('2d');if(!S.clear){g.fillStyle=S.dark?'#161615':'#f8f7f3';g.fillRect(0,0,c.width,c.height)}
-  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.fillStyle=S.dark?'#efede7':'#2a2a28';
-  let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];g.fillText(ch,pd+x*cw,pd+r*fs);x++}});
+  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.textAlign='center';g.fillStyle=S.dark?'#efede7':'#2a2a28';
+  let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];g.fillText(ch,pd+x*cw+cw/2,pd+r*fs);x++}});
   return c;
 }
 let dl=null;
