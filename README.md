@@ -21,4 +21,4 @@ It turns any photo into ASCII art, shaded with a full range of characters instea
 
 ## Running it
 
-Each page is a single HTML file with no build step. Open it in a browser, or turn on GitHub Pages for this repo: the ASCII page is at the root and the stitch page is at `/stitch/`.
+Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/` and the stitch page is at `/stitch/`.

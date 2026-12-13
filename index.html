@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
-<title>Ascii darkroom</title>
-<meta name="claude:search" content="A photo to ASCII art converter. Drag a photo into the drop box, choose one from a folder, or paste a copied photo, and it is redrawn in text characters using a full shading ramp, blocks, dots, braille, stars, or your own characters, with width, brightness, contrast, dithering, invert and colour controls. Quiet off-white studio look with grey bevelled monospace buttons, a grey window panel with a thin serif heading, and faint ASCII drawings scattered around. Copy the text or save it as .txt or .png, with an optional transparent background. Save and copy buttons sit right under the art. Works on phones.">
+<title>Darkroom</title>
+<meta name="claude:search" content="Home page for Darkroom, two free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, and Stitch darkroom turns it into a counted cross stitch chart. Two large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -13,13 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:13px/1.55 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-html{-webkit-text-size-adjust:100%}
-button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid #3b6fd8;outline-offset:2px}
-.b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;background:var(--btn);border:1px solid #9c9b97;border-radius:2px;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3,0 1px 0 rgba(0,0,0,.06);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-.b:hover{background:#e6e5e1}.b:active{box-shadow:inset 0 2px 0 #b9b8b3}
-.b[aria-pressed=true]{background:var(--blue);border-color:#8ea9c0}
+:focus-visible{outline:2px solid #3b6fd8;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -27,395 +21,141 @@ button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:t
 
 <style>
 #deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#deco pre{position:absolute;margin:0;color:var(--deco);font:6px/1 "IBM Plex Mono",monospace;white-space:pre;opacity:.85}
-@media(max-width:860px){#deco pre{opacity:.3;font-size:4px}#deco pre:nth-child(n+4){display:none}}
-</style>
-<div id="deco" aria-hidden="true"></div>
-
-<style>
-nav{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:18px max(3vw,16px)}
+#deco pre,#deco canvas{position:absolute;margin:0;color:var(--deco);font:6px/1 "IBM Plex Mono",monospace;white-space:pre;opacity:.8}
+@media(max-width:760px){#deco pre,#deco canvas{opacity:.3}#deco>:nth-child(n+3){display:none}}
+nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(3vw,16px) 18px}
 .logo{font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .logo i{font:italic 400 25px/1 "Instrument Serif",serif;letter-spacing:0}
-.mid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.mid .b{min-height:44px;padding:0 8px}
-.clr{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:8px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
-.clr input{accent-color:#3b6fd8;width:15px;height:15px}
-@media(pointer:coarse){.clr{min-height:46px}}
-.mid .sv{background:var(--blue);border-color:#8ea9c0}
-@media(max-width:420px){.mid .b{font-size:10px;letter-spacing:.06em;padding:0 4px}}
-.box{justify-self:end;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em}
-.box b{font-weight:500;letter-spacing:.2em}
-nav{padding-top:max(18px,env(safe-area-inset-top))}
-@media(max-width:860px){
-nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.box{font-size:10px;padding:5px 8px}.box span{display:none}}
-@media(max-width:380px){.box{display:none}}
+.box{display:flex;align-items:center;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
 </style>
+<div id="deco" aria-hidden="true"></div>
 <nav>
-  <div class="logo">ASCII<i>darkroom</i></div>
-  <div class="box"><span>Characters in use:</span> <b id="inuse"></b></div>
+  <div class="logo">PHOTO<i>darkroom</i></div>
+  <div class="box">2 tools · free · no sign-up</div>
 </nav>
-<input type="file" id="file" accept="image/*" hidden>
 
 <style>
-main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(12px,4vh,48px) max(3vw,16px) 64px}
-.win{width:min(1060px,100%);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(20px,3.5vw,40px)}
-.win h1{font:400 clamp(30px,4vw,44px)/1.05 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
-.win h1 i{font-style:italic}
-.lede{max-width:62ch;margin:0 auto 22px;text-align:center}
-.work{display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-areas:"sheet drop" "sheet paste" "sheet ctl";gap:14px 20px;align-items:start}
-.work>.drop{grid-area:drop}.work>.prow{grid-area:paste}.work>.shot{grid-area:sheet}.work>.ctl{grid-area:ctl;margin-top:6px}
-@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);grid-template-areas:"drop" "paste" "sheet" "ctl";gap:12px}}
-@media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}.sheet{padding:8px}#out{min-height:160px}}
-.sheet{position:relative;background:var(--paper);border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);padding:14px;overflow:hidden}
-.sheet.dark{background:#161615;color:#efede7}
-.sheet.over{outline:2px dashed #3b6fd8;outline-offset:-8px}
-#out{margin:0;font-family:"IBM Plex Mono",ui-monospace,monospace;line-height:1;white-space:pre;overflow:hidden;min-height:220px}
-.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:11px}
-.ctl{display:grid;gap:18px}
-.ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips .b{min-height:32px;padding:0 10px;font-size:10.5px}
-input[type=text]{width:100%;height:38px;margin-top:8px;padding:0 10px;background:var(--paper);border:1px solid #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);font:16px "IBM Plex Mono",monospace}
-input[type=text]::placeholder{color:#9a9893;font-size:12px}
-.row{display:grid;grid-template-columns:82px minmax(0,1fr) 34px;align-items:center;gap:8px}
-.row output{text-align:right;color:var(--mute)}
-input[type=range]{width:100%;height:32px;accent-color:#6b6a66}
-.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
-.tog .wide{grid-column:1/-1}
-.tog input{accent-color:#3b6fd8;width:15px;height:15px}
-.drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
-.drop:hover,.drop.over{background:var(--blue);border-color:#5b86b0}
-.drop pre{margin:0;font:9px/1 "IBM Plex Mono",monospace;color:var(--deco)}
-.drop strong{font:400 22px/1.05 "Instrument Serif",serif;color:#3a3a37}
-.drop small{color:var(--mute);font-size:11px}
-.prow{display:flex;gap:6px}
-.paste{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 10px;background:var(--paper);border:1px dashed #9c9b97;color:var(--mute);caret-color:transparent;font-size:11.5px;text-align:center;cursor:text;overflow:hidden;white-space:nowrap}
-.paste:empty::before{content:attr(data-ph)}
-.paste:focus{outline:none;border-style:solid;border-color:#5b86b0;background:var(--blue);color:var(--ink)}
-.paste:focus:empty::before{content:attr(data-on)}
-.tc{display:none}
-@media(hover:none) and (pointer:coarse){.dk{display:none!important}.tc{display:block}span.tc{display:inline}}
-@media(max-width:860px){.drop{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:14px;gap:4px 14px}.drop pre{grid-row:1/4}.drop .b{grid-column:2;min-height:44px}}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:#a6a5a0;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--btn);border:1px solid #8a8984;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
-input[type=range]::-moz-range-track{height:4px;background:#a6a5a0}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--btn);border:1px solid #8a8984}
-@media(pointer:coarse){.b{min-height:44px}.chips .b{min-height:42px;padding:0 12px}.tog label{min-height:46px;font-size:13px}.paste{min-height:44px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}.row{grid-template-columns:86px minmax(0,1fr) 34px}}
-dialog{max-height:90vh;overflow:auto}
-#toast{min-height:20px;text-align:center;margin-top:10px;color:#3b6fd8}
-dialog{border:1px solid var(--edge);background:var(--panel);padding:20px;max-width:min(92vw,900px)}
-dialog img{background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;max-width:100%;max-height:68vh;margin:12px auto;border:1px solid var(--edge)}
-dialog::backdrop{background:rgba(242,240,235,.75)}
+main{position:relative;z-index:1;padding:clamp(16px,6vh,72px) max(3vw,16px) 64px;max-width:1120px;margin:auto}
+h1{font:400 clamp(38px,6vw,64px)/1.02 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
+h1 i{font-style:italic}
+.lede{max-width:52ch;margin:0 auto clamp(28px,5vh,48px);text-align:center;font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:clamp(16px,2.4vw,26px);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 1px 0 #fff inset,0 26px 46px -24px rgba(0,0,0,.42)}
+.shot{aspect-ratio:4/3;background:var(--paper);border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);display:grid;place-items:center;overflow:hidden}
+.shot pre{margin:0;font-family:"IBM Plex Mono",monospace;line-height:1;white-space:pre;color:#2a2a28}
+.shot canvas{display:block;width:100%;height:100%}
+.card h2{font:400 clamp(28px,3.4vw,38px)/1.05 "Instrument Serif",serif;margin:0 0 6px;color:#3a3a37}
+.card h2 i{font-style:italic}
+.card p{margin:0;max-width:44ch}
+.card ul{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.go{display:flex;align-items:center;justify-content:center;min-height:46px;background:var(--blue);border:1px solid #8ea9c0;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b3c8d8;font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.card:hover .go{background:#bed8ec}
+footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
 </style>
 <main>
-  <section class="win">
-    <h1>Photos, developed<br><i>in text</i></h1>
-    <p class="lede">Drag a photo into the box, choose one from a folder, or paste one. It's shaded with a full range of characters, from a faint dot to a dense block, not just @.</p>
+  <h1>Photos, developed<br><i>in text or thread</i></h1>
+  <p class="lede">Pick a darkroom. Drop in a photo and turn it into ASCII art you can copy, or a cross stitch chart you can sew.</p>
 
-    <div class="work">
-      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a photo: drop one here or choose one">
-<pre>  .-------.
-  | .   . |
-  |  \_/  |
-  '-------'</pre>
-        <strong class="dk">Drag &amp; drop a photo</strong><strong class="tc">Add a photo</strong>
-        <small class="dk">JPG, PNG, WebP or GIF</small><small class="tc">From Photos, Camera or Files</small>
-        <span class="b" style="background:var(--btn)"><span class="dk">Choose from folder</span><span class="tc">Choose photo</span></span>
+  <div class="pick">
+    <a class="card" id="toAscii" href="ascii/">
+      <div class="shot" id="shotA"><pre id="artA" aria-label="ASCII art preview"></pre></div>
+      <div>
+        <h2>Ascii <i>darkroom</i></h2>
+        <p>Redraw any photo in text, shaded with dozens of characters from a faint dot to a dense block.</p>
+        <ul><li>Braille, blocks, stars</li><li>Colour mode</li><li>.txt and .png</li></ul>
       </div>
-      <div class="prow">
-        <div class="paste" id="paste" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="Paste a photo here" data-ph="Paste a copied photo here" data-on="Ctrl/Cmd+V, or long-press and Paste"></div>
-        <button class="b" id="pbtn">Paste</button>
+      <span class="go">Open ASCII →</span>
+    </a>
+    <a class="card" id="toStitch" href="stitch/">
+      <div class="shot"><canvas id="artS" aria-label="Cross stitch preview"></canvas></div>
+      <div>
+        <h2>Stitch <i>darkroom</i></h2>
+        <p>Turn a picture into a counted cross stitch chart, with a stitched preview and a colour key.</p>
+        <ul><li>2 to 40 thread colours</li><li>Aida sizes</li><li>Printable chart</li></ul>
       </div>
-      <div class="shot">
-        <div class="sheet" id="sheet"><pre id="out" aria-label="ASCII art"></pre></div>
-        <div class="cap"><span id="meta">Sample image, upload your own to replace it</span><span id="dims"></span></div>
-        <div class="mid">
-          <button class="b sv" id="png">Save .png</button>
-          <button class="b sv" id="txt">Save .txt</button>
-          <button class="b" id="copy">Copy text</button>
-        </div>
-        <label class="clr"><input type="checkbox" id="clear"> Transparent PNG background</label>
-      </div>
-
-      <div class="ctl">
-        <div>
-          <h2>Characters</h2>
-          <div class="chips" id="ramps"></div>
-          <input type="text" id="custom" placeholder="Or type your own, light to dark" aria-label="Custom characters, from light to dark">
-        </div>
-        <div>
-          <h2>Adjust</h2>
-          <div class="row"><label for="cols">Width</label><input type="range" id="cols" min="30" max="240" value="110"><output id="colsV"></output></div>
-          <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="-100" max="100" value="0"><output id="briV"></output></div>
-          <div class="row"><label for="con">Contrast</label><input type="range" id="con" min="-100" max="100" value="15"><output id="conV"></output></div>
-        </div>
-        <div>
-          <h2>Look</h2>
-          <div class="tog">
-            <label><input type="checkbox" id="dither"> Dither</label>
-            <label><input type="checkbox" id="invert"> Invert</label>
-            <label><input type="checkbox" id="color"> Colour</label>
-            <label><input type="checkbox" id="dark"> Dark paper</label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="toast" role="status"></div>
-  </section>
+      <span class="go">Open cross stitch →</span>
+    </a>
+  </div>
+  <footer>Everything runs in your browser. Your photos never leave your device.</footer>
 </main>
-
-<dialog id="dlg">
-  <div style="text-align:center">Right-click or long-press the image to save it.</div>
-  <img id="dlgImg" alt="ASCII art as an image">
-  <form method="dialog" style="text-align:center"><button class="b">Close</button></form>
-</dialog>
 
 <script>
 {
-const RAMPS=[
-  {id:'fine',name:'Fine',c:" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"},
-  {id:'classic',name:'Classic',c:" .:-=+*#%@"},
-  {id:'blocks',name:'Blocks',c:" ░▒▓█"},
-  {id:'dots',name:'Dots',c:" .·•●"},
-  {id:'braille',name:'Braille',c:null},
-  {id:'lines',name:'Lines',c:" .-=≡"},
-  {id:'binary',name:'Binary',c:" 01"},
-  {id:'stars',name:'Stars',c:" .°o*☆★"}
-];
 const $=id=>document.getElementById(id);
-const out=$('out'),sheet=$('sheet');
-const S={ramp:'fine',custom:'',cols:110,bri:0,con:15,dither:false,invert:false,color:false,dark:false,clear:false};
-let saved=null;try{saved=JSON.parse(localStorage.getItem('asciiDarkroom')||'null')}catch(e){}
-if(saved)Object.assign(S,saved);
-if(!RAMPS.some(r=>r.id===S.ramp))S.ramp='fine';else if(innerWidth<600)S.cols=80;
-const save=()=>{try{localStorage.setItem('asciiDarkroom',JSON.stringify(S))}catch(e){}};
-let img=null,last={text:'',cols:0,rows:0,colors:null,lines:[]};
-const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const BITS=[[0,0,1],[0,1,2],[0,2,4],[1,0,8],[1,1,16],[1,2,32],[0,3,64],[1,3,128]];
-
-/* what the current choice draws with: braille, or tiles of equal length L */
-function current(o){
-  if(o.custom)return{tiles:Array.from(o.custom),L:1};
-  const r=RAMPS.find(x=>x.id===o.ramp)||RAMPS[0];
-  return r.c?{tiles:Array.from(r.c),L:1}:{braille:true,L:1};
+/* on Claude, link to the artifact pages; on a website, use the folders */
+if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:'){
+  $('toAscii').href='https://claude.ai/artifact/1FV6ny1TGXYhMauifLnK4m';
+  $('toStitch').href='https://claude.ai/artifact/CmGn8pCp3PEJXmTTWGQWJ2';
 }
+function scene(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c}
+const ball=(g,x,y,r,a,b)=>{const gr=g.createRadialGradient(x-r*.4,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 
-/* image -> text */
-function convert(im,o){
-  const set=current(o),braille=!!set.braille,tiles=set.tiles,L=set.L||1;
-  const ar=(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
-  const across=Math.max(1,Math.floor(+o.cols/L));
-  const cell=o.cell||.6,rows=Math.max(1,Math.round(across*ar*cell*L));
-  const W=braille?across*2:across,H=braille?rows*4:rows;
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
-  const d=g.getImageData(0,0,W,H).data;
-  const c=o.con*2.55,f=(259*(c+255))/(255*(259-c));
-  const I=new Float32Array(W*H);
-  for(let i=0;i<W*H;i++){const p=i*4;
-    if(d[p+3]<10){I[i]=0;continue}
-    let v=f*(.2126*d[p]+.7152*d[p+1]+.0722*d[p+2]-128)+128+o.bri*1.28;
-    if(o.invert)v=255-v;v=v<0?0:v>255?255:v;
-    I[i]=o.dark?v/255:1-v/255}
-  const n=braille?2:tiles.length,q=new Uint16Array(W*H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const i=y*W+x,v=Math.min(1,Math.max(0,I[i]));
-    if(o.dither||braille){const lv=Math.min(n-1,Math.round(v*(n-1)));q[i]=lv;
-      if(o.dither){const e=v-lv/(n-1);
-        if(x+1<W)I[i+1]+=e*7/16;
-        if(y+1<H){if(x>0)I[i+W-1]+=e*3/16;I[i+W]+=e*5/16;if(x+1<W)I[i+W+1]+=e/16}}}
-    else q[i]=Math.min(n-1,Math.floor(v*n));
-  }
-  const lines=[],colors=o.color?[]:null;
-  for(let r=0;r<rows;r++){let s='';
-    for(let k=0;k<across;k++){let ch,px,py;
-      if(braille){let m=0;for(const[dx,dy,b]of BITS){const x=k*2+dx,y=r*4+dy;if(x<W&&y<H&&q[y*W+x])m|=b}
-        ch=String.fromCharCode(0x2800+m);px=k*2;py=r*4+1}
-      else{ch=tiles[q[r*W+k]];px=k;py=r}
-      s+=ch;
-      if(colors){const p=(py*W+px)*4,col=`rgb(${d[p]},${d[p+1]},${d[p+2]})`;for(const _ of ch)colors.push(col)}}
-    lines.push(s)}
-  return{lines,colors,cols:across*L,rows,cell,text:lines.join('\n')};
+/* ASCII card: a lit sphere with a ring */
+const RAMP=Array.from(" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$");
+function ascii(im,cols,ramp){
+  const rows=Math.round(cols*im.height/im.width*.55),c=document.createElement('canvas');c.width=cols;c.height=rows;
+  const g=c.getContext('2d');g.drawImage(im,0,0,cols,rows);const d=g.getImageData(0,0,cols,rows).data,n=ramp.length;let s='';
+  for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const p=(y*cols+x)*4,l=(.2126*d[p]+.7152*d[p+1]+.0722*d[p+2])/255;s+=ramp[Math.min(n-1,Math.floor((1-l)*n))]}s+='\n'}
+  return s;
 }
+const sphere=scene(400,300,g=>{g.fillStyle='#fff';g.fillRect(0,0,400,300);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(214,266,110,18,0,0,7);g.fill();
+  ball(g,200,140,104,'#ffffff','#26282e');
+  g.strokeStyle='#444';g.lineWidth=8;g.beginPath();g.ellipse(200,146,170,34,-.16,0,Math.PI);g.stroke()});
+$('artA').textContent=ascii(sphere,72,RAMP);
+function fitA(){const box=$('shotA'),pre=$('artA');pre.style.fontSize='100px';
+  const s=Math.min((box.clientWidth-24)/pre.scrollWidth,(box.clientHeight-24)/pre.scrollHeight)*100;pre.style.fontSize=Math.max(2,s)+'px'}
 
-/* procedural pictures for the sample and the scattered decorations */
-function scene(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);return c}
-const ball=(g,x,y,r,a='#fff',b='#222')=>{const gr=g.createRadialGradient(x-r*.4,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-const PICS={
-  sample:scene(640,420,(g)=>{
-    let gr=g.createLinearGradient(0,0,0,260);gr.addColorStop(0,'#f6eee6');gr.addColorStop(1,'#a9b6c9');g.fillStyle=gr;g.fillRect(0,0,640,260);
-    for(let y=0;y<8;y++){const y0=260+y*y*2.6+y*6,y1=260+(y+1)*(y+1)*2.6+(y+1)*6;for(let x=-12;x<14;x++){
-      const sx=k=>320+(x+k-.5)*(40+y*14)*.55,sx2=k=>320+(x+k-.5)*(40+(y+1)*14)*.55;
-      g.fillStyle=(x+y)%2?'#2b2b2e':'#ecebe6';g.beginPath();g.moveTo(sx(0),y0);g.lineTo(sx(1),y0);g.lineTo(sx2(1),y1);g.lineTo(sx2(0),y1);g.fill()}}
-    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(340,338,120,26,0,0,7);g.fill();
-    ball(g,320,200,130,'#ffffff','#30323a');
-    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=7;g.beginPath();g.ellipse(320,205,190,40,-.18,0,7);g.stroke()}),
-  camera:scene(260,190,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,260,190);
-    g.fillStyle='#333';g.beginPath();g.roundRect(14,44,232,136,16);g.fill();
-    g.beginPath();g.roundRect(84,20,92,34,8);g.fill();g.fillRect(30,30,34,18);
-    ball(g,130,112,56,'#f4f4f4','#1a1a1a');g.fillStyle='#111';g.beginPath();g.arc(130,112,30,0,7);g.fill();
-    ball(g,122,104,12,'#fff','#666');g.fillStyle='#eee';g.fillRect(196,62,28,16)}),
-  film:scene(320,110,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,320,110);g.fillStyle='#222';g.fillRect(0,10,320,90);
-    g.fillStyle='#fff';for(let x=6;x<320;x+=22){g.fillRect(x,16,12,10);g.fillRect(x,84,12,10)}
-    for(let i=0;i<4;i++){const gr=g.createLinearGradient(10+i*78,32,10+i*78+70,78);gr.addColorStop(0,'#eee');gr.addColorStop(1,'#666');g.fillStyle=gr;g.fillRect(10+i*78,32,70,46)}}),
-  butterfly:scene(240,200,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,240,200);
-    const wing=(x,y,rx,ry,a)=>{const gr=g.createRadialGradient(x,y,4,x,y,Math.max(rx,ry));gr.addColorStop(0,'#bbb');gr.addColorStop(1,'#222');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,a,0,7);g.fill()};
-    wing(72,72,60,44,-.5);wing(168,72,60,44,.5);wing(86,140,38,30,.5);wing(154,140,38,30,-.5);
-    g.fillStyle='#111';g.beginPath();g.ellipse(120,110,8,52,0,0,7);g.fill();
-    g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.moveTo(116,62);g.quadraticCurveTo(100,30,88,22);g.moveTo(124,62);g.quadraticCurveTo(140,30,152,22);g.stroke()}),
-  flower:scene(200,220,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,200,220);
-    g.strokeStyle='#333';g.lineWidth=8;g.beginPath();g.moveTo(100,100);g.quadraticCurveTo(110,170,96,215);g.stroke();
-    g.fillStyle='#555';g.beginPath();g.ellipse(132,170,26,10,-.6,0,7);g.fill();
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;ball(g,100+Math.cos(a)*44,90+Math.sin(a)*44,26,'#eee','#444')}
-    ball(g,100,90,24,'#777','#111')}),
-  heart:scene(200,180,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,200,180);const gr=g.createRadialGradient(70,60,6,100,90,110);gr.addColorStop(0,'#eee');gr.addColorStop(1,'#1a1a1a');
-    g.fillStyle=gr;g.beginPath();g.moveTo(100,170);g.bezierCurveTo(-20,90,30,-10,100,50);g.bezierCurveTo(170,-10,220,90,100,170);g.fill()}),
-  cloud:scene(280,140,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,280,140);[[80,90,46],[140,70,58],[200,92,42],[110,104,40],[170,108,36]].forEach(([x,y,r])=>ball(g,x,y,r,'#fafafa','#555'))})
-};
-const STARS=`    .
-    |
---- + ---     *
-    |         \\|/
-    '       -- * --
-              /|\\
-  *
-            .`;
-
-function decorate(){
-  const items=[
-    {p:'camera',cols:44,ramp:'classic',css:'left:2%;top:18%'},
-    {p:'film',cols:56,ramp:'lines',css:'right:2%;top:7%'},
-    {p:'butterfly',cols:40,ramp:'braille',css:'right:5%;bottom:6%'},
-    {p:'flower',cols:30,ramp:'lines',css:'left:4%;bottom:10%'},
-    {p:'heart',cols:22,ramp:'blocks',css:'right:2%;top:42%'},
-    {p:'cloud',cols:30,ramp:'dots',css:'left:26%;top:4%'}
-  ];
-  $('deco').innerHTML=items.map((it,i)=>`<pre id="d${i}" style="${it.css}"></pre>`).join('')+`<pre style="left:24%;bottom:3%;font-size:9px">${STARS}</pre>`;
-  items.forEach((it,i)=>{$('d'+i).textContent=convert(PICS[it.p],{ramp:it.ramp,custom:'',cols:it.cols,bri:0,con:20,dither:false,invert:false,color:false,dark:false}).text});
+/* Stitch card: a stitched strawberry on Aida */
+const B=[
+'.....GG.G.....',
+'...GGGGGGGG...',
+'....GGDGGG....',
+'..RRRRRRRRRR..',
+'.RRYRRRRYRRRR.',
+'.RRRRRYRRRRYR.',
+'.RYRRRRRRYRRR.',
+'..RRRYRRRRRR..',
+'..RRRRRRYRR...',
+'...RYRRRRRR...',
+'....RRRYRR....',
+'.....RRRR.....',
+'......RR......'];
+const COL={R:'#c8323f',Y:'#f1d27a',G:'#4d8a43',D:'#2f5e2b'};
+function drawS(){
+  const cv=$('artS'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=r.width*dpr,H=r.height*dpr;
+  cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='#f3efe6';g.fillRect(0,0,W,H);
+  const cols=B[0].length,rows=B.length,c=Math.floor(Math.min(W/(cols+4),H/(rows+3)));
+  const ox=Math.round((W-cols*c)/2),oy=Math.round((H-rows*c)/2);
+  g.fillStyle='#ddd5c6';for(let y=-6;y<H/c+6;y++)for(let x=-6;x<W/c+6;x++)g.fillRect(ox+x*c-1,oy+y*c-1,2,2);
+  const p=c*.12,lw=c*.3;
+  const leg=(x0,y0,x1,y1,col)=>{g.lineCap='butt';g.strokeStyle='rgba(40,30,20,.16)';g.lineWidth=lw*1.05;g.beginPath();g.moveTo(x0+.7,y0+.9);g.lineTo(x1+.7,y1+.9);g.stroke();
+    g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+    const ux=(x1-x0)/Math.hypot(x1-x0,y1-y0),uy=(y1-y0)/Math.hypot(x1-x0,y1-y0),nx=-uy*lw*.24,ny=ux*lw*.24;
+    g.lineWidth=lw*.4;g.globalAlpha=.5;g.strokeStyle='rgba(0,0,0,.25)';g.beginPath();g.moveTo(x0+nx,y0+ny);g.lineTo(x1+nx,y1+ny);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(x0-nx,y0-ny);g.lineTo(x1-nx,y1-ny);g.stroke();g.globalAlpha=1};
+  B.forEach((row,y)=>[...row].forEach((k,x)=>{if(k==='.')return;const X=ox+x*c,Y=oy+y*c;
+    leg(X+p,Y+c-p,X+c-p,Y+p,'#'+COL[k].slice(1).replace(/../g,h=>Math.round(parseInt(h,16)*.88).toString(16).padStart(2,'0')));
+    leg(X+p,Y+p,X+c-p,Y+c-p,COL[k])}));
 }
+let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS()})});
+ro.observe($('shotA'));ro.observe($('artS'));
+document.fonts?.ready.then(fitA);
 
-function chips(){
-  const cur=S.custom?null:S.ramp;
-  $('ramps').innerHTML=RAMPS.map(r=>`<button type="button" class="b" data-id="${r.id}" aria-pressed="${cur===r.id}">${r.name}</button>`).join('');
-  const r=RAMPS.find(x=>x.id===S.ramp);
-  $('inuse').textContent=S.custom?S.custom.trim().slice(0,10):(r&&r.c?r.c.trim().slice(-6):'⣀⣤⣶⣿');
-}
-
-const meas=document.createElement('span');meas.setAttribute('aria-hidden','true');
-meas.style.cssText='position:absolute;left:-9999px;top:0;white-space:pre;line-height:1;font-size:100px;font-family:"IBM Plex Mono",ui-monospace,monospace';
-document.body.appendChild(meas);
-/* real width of one character, as a fraction of its line height, for the chosen set */
-function cellW(){
-  const set=current(S),cs=set.braille?'\u2800\u28ff\u2847\u28b8':set.tiles.join('')||' ';
-  meas.textContent=cs.repeat(Math.ceil(60/Array.from(cs).length));
-  const w=meas.getBoundingClientRect().width/Array.from(meas.textContent).length/100;
-  return w>.2&&w<1.5?w:.6;
-}
-function render(){
-  if(!img)return;
-  last=convert(img,{...S,cell:cellW()});
-  if(last.colors){let h='',k=0;for(const ln of last.lines){for(const ch of ln)h+=`<span style="color:${last.colors[k++]}">${esc(ch)}</span>`;h+='\n'}out.innerHTML=h}
-  else out.textContent=last.text;
-  $('dims').textContent=`${last.cols} × ${last.rows} characters`;
-  fit();
-}
-function fit(){
-  if(!last.cols)return;
-  const cs=getComputedStyle(sheet),w=sheet.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  out.style.fontSize='100px';
-  const nat=out.scrollWidth||last.cols*60;
-  out.style.fontSize=Math.max(1,Math.floor(w/nat*10000)/100)+'px';
-}
-const ro=new ResizeObserver(fit);ro.observe(sheet);
-
-function sync(){
-  for(const k of['cols','bri','con']){$(k).value=S[k];$(k+'V').textContent=S[k]}
-  for(const k of['dither','invert','color','dark','clear'])$(k).checked=S[k];
-  $('custom').value=S.custom;sheet.classList.toggle('dark',S.dark);chips();
-}
-let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',2800)}
-
-function loadSrc(src,name){
-  const i=new Image();
-  i.onload=()=>{img=i;$('meta').textContent=`${name}, ${i.naturalWidth}×${i.naturalHeight}`;render()};
-  i.onerror=()=>toast('Couldn\'t read that image.');i.src=src;
-}
-function load(file){
-  if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');
-  loadSrc(URL.createObjectURL(file),file.name||'Pasted photo');
-}
-
-const pick=e=>{const b=e.target.closest('button');if(!b)return;S.ramp=b.dataset.id;S.custom='';sync();save();render()};
-$('ramps').addEventListener('click',pick);
-$('custom').addEventListener('input',e=>{S.custom=e.target.value;chips();save();render()});
-let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
-for(const k of['cols','bri','con'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').textContent=S[k];save();queue()});
-for(const k of['dither','invert','color','dark'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;sheet.classList.toggle('dark',S.dark);save();render()});
-$('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a paper background.')});
-$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
-for(const l of document.querySelectorAll('label[for=file]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
-const drop=$('drop');
-drop.addEventListener('click',()=>$('file').click());
-drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
-const hi=on=>{drop.classList.toggle('over',on);sheet.classList.toggle('over',on)};
-document.addEventListener('dragover',e=>{e.preventDefault();hi(true)});
-document.addEventListener('dragleave',e=>{if(!e.relatedTarget)hi(false)});
-document.addEventListener('drop',e=>{e.preventDefault();hi(false);const f=e.dataTransfer?.files?.[0];if(f)load(f)});
-
-/* paste: anywhere on the page, into the paste box, or with the Paste button */
-const pbox=$('paste');
-document.addEventListener('paste',e=>{
-  if(e.target.tagName==='INPUT')return;
-  const cd=e.clipboardData,inBox=!!e.target.closest?.('#paste');
-  const it=[...(cd?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
-  const f=it?it.getAsFile():cd?.files?.[0];
-  if(f){e.preventDefault();load(f);pbox.textContent='';pbox.blur();return}
-  if(inBox){e.preventDefault();
-    const m=(cd?.getData('text/html')||'').match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
-    if(m){loadSrc(m[1],'Pasted photo');pbox.blur()}else toast('There\'s no photo on the clipboard.')}
-});
-pbox.addEventListener('input',()=>{pbox.textContent=''});
-pbox.addEventListener('drop',e=>{e.preventDefault()});
-$('pbtn').addEventListener('click',async()=>{
-  try{
-    const items=await navigator.clipboard.read();
-    for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));
-      if(ty){const b=await it.getType(ty);load(new File([b],'Pasted photo',{type:ty}));return}}
-    toast('There\'s no photo on the clipboard.');
-  }catch(e){pbox.focus();toast('Press Ctrl/Cmd+V, or long-press the box and tap Paste.')}
-});
-
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last.text);toast('Copied to clipboard.')}catch(e){
-  const r=document.createRange();r.selectNodeContents(out);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected. Press Ctrl/Cmd+C to copy.')}});
-
-function toPNG(){
-  const fs=14,cw=fs*(last.cell||.6),pd=28;
-  const c=document.createElement('canvas');c.width=Math.ceil(last.cols*cw+pd*2);c.height=Math.ceil(last.rows*fs+pd*2);
-  const g=c.getContext('2d');if(!S.clear){g.fillStyle=S.dark?'#161615':'#f8f7f3';g.fillRect(0,0,c.width,c.height)}
-  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.fillStyle=S.dark?'#efede7':'#2a2a28';
-  let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];g.fillText(ch,pd+x*cw,pd+r*fs);x++}});
-  return c;
-}
-let dl=null;
-if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
-async function saveFile(name,blob){
-  if(!dl)return false;
-  try{await dl.save({filename:name,data:blob});toast('Saved '+name);return true}catch(e){return /declin|cancel|abort/i.test((e&&(e.code||e.message))||'')}
-}
-$('txt').addEventListener('click',async()=>{
-  if(await saveFile('ascii-art.txt',new Blob([last.text],{type:'text/plain'})))return;
-  try{await navigator.clipboard.writeText(last.text);toast('Saving isn\'t available here, so the text was copied instead.')}catch(e){toast('Saving isn\'t available here. Use Copy.')}
-});
-$('png').addEventListener('click',()=>{toPNG().toBlob(async b=>{if(await saveFile('ascii-art.png',b))return;$('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
-
-sync();
-decorate();
-img=PICS.sample;render();
-document.fonts?.ready.then(()=>{render();decorate()});
+/* faint background pieces: one in text, one in thread */
+const deco=$('deco');
+const star=scene(220,200,g=>{g.fillStyle='#fff';g.fillRect(0,0,220,200);g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?36:90;g.lineTo(110+Math.cos(a)*q,104+Math.sin(a)*q)}
+  const gr=g.createRadialGradient(80,70,4,110,104,90);gr.addColorStop(0,'#ddd');gr.addColorStop(1,'#222');g.fillStyle=gr;g.fill()});
+const moon=scene(200,200,g=>{g.fillStyle='#fff';g.fillRect(0,0,200,200);ball(g,100,100,90,'#f2f2f2','#3a3a3a')});
+[[star,34,'left:2%;top:16%'],[moon,30,'right:3%;bottom:8%']].forEach(([im,cols,css])=>{const p=document.createElement('pre');p.style.cssText=css;p.textContent=ascii(im,cols,Array.from(' .:-=+*#%@'));deco.appendChild(p)});
+const heart=['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..','...XXX...','....X....'];
+const hc=document.createElement('canvas'),s=9;hc.width=9*s;hc.height=8*s;hc.style.cssText='right:6%;top:12%';
+const hg=hc.getContext('2d');hg.strokeStyle='#c96a6a';hg.lineWidth=2.2;hg.lineCap='round';
+heart.forEach((r,y)=>[...r].forEach((k,x)=>{if(k!=='X')return;hg.beginPath();hg.moveTo(x*s+2,y*s+2);hg.lineTo(x*s+s-2,y*s+s-2);hg.moveTo(x*s+s-2,y*s+2);hg.lineTo(x*s+2,y*s+s-2);hg.stroke()}));
+deco.appendChild(hc);
 }
 </script>
 </body>
