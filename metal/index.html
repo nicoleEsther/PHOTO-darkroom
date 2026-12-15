@@ -584,7 +584,7 @@ $('savePng').addEventListener('click',()=>{if(!H)return;const chrome=S.look==='c
     if(dl){try{await dl.save({filename:'embossed-plate.png',data:b});toast('Saved embossed-plate.png');return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
     $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
 
-/* ---------- sample: a star badge ---------- */
+/* ---------- samples: script lettering ---------- */
 function scriptSample(){
   const c=document.createElement('canvas');c.width=1200;c.height=760;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,1200,760);g.fillStyle='#000';g.textAlign='center';
@@ -592,19 +592,20 @@ function scriptSample(){
   return c;
 }
 function sample(){
-  const c=document.createElement('canvas');c.width=600;c.height=600;const g=c.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,600,600);g.strokeStyle='#000';g.fillStyle='#000';
-  g.lineWidth=24;g.beginPath();g.arc(300,300,250,0,Math.PI*2);g.stroke();
-  g.lineWidth=7;g.beginPath();g.arc(300,300,210,0,Math.PI*2);g.stroke();
-  g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?62:150;g.lineTo(300+Math.cos(a)*q,268+Math.sin(a)*q)}g.closePath();g.fill();
-  g.font='700 58px "Inter Tight","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.fillText('DARKROOM',300,480);
+  // script lettering, thickened a little so the hairlines still press into the metal
+  const c=document.createElement('canvas');c.width=1400;c.height=820;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1400,820);g.fillStyle=g.strokeStyle='#000';g.textAlign='center';g.lineJoin='round';
+  g.font='400 330px "Pinyon Script","Snell Roundhand","Brush Script MT",cursive';g.lineWidth=7;g.fillText('Darkroom',700,430);g.strokeText('Darkroom',700,430);
+  g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(330,520);g.bezierCurveTo(560,470,860,590,1080,505);g.stroke();
+  g.lineWidth=5;g.beginPath();g.moveTo(1080,505);g.bezierCurveTo(1120,490,1140,470,1115,465);g.stroke();
+  g.font='600 44px "Inter Tight","Helvetica Neue",Arial,sans-serif';if('letterSpacing' in g)g.letterSpacing='14px';g.fillText('PHOTO \u2726 EST. 2026',700,650);
   return c;
 }
 sync();
 let ok=false;try{ok=initGL()}catch(e){console.error(e)}
 if(!ok){sheet.innerHTML='<p class="nogl">This needs a browser with WebGL2 (recent Chrome, Safari 16+ or Firefox).</p>'}
 else{const go=()=>{img=S.look==='chrome'?scriptSample():sample();$('meta').textContent='Sample, upload your own to replace it';rebuild()};
-  document.fonts?.load?Promise.race([document.fonts.load('250px "Pinyon Script"'),new Promise(r=>setTimeout(r,1500))]).then(go,go):go()}
+  document.fonts?.load?Promise.race([Promise.all([document.fonts.load('250px "Pinyon Script"'),document.fonts.load('600 44px "Inter Tight"')]),new Promise(r=>setTimeout(r,1500))]).then(go,go):go()}
 }
 </script>
 
