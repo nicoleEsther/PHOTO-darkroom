@@ -228,9 +228,9 @@ const CARDS=[
   {id:'black',name:'Black',b:[40,39,38],card:1}];
 const ALL=[...METALS,...CARDS];
 const FINISH=[
-  {id:'brushed',name:'Brushed',rough:.42,brush:.32,mirror:0},
-  {id:'satin',name:'Satin',rough:.62,brush:.06,mirror:0},
-  {id:'polished',name:'Polished',rough:.2,brush:.015,mirror:.35},
+  {id:'polished',name:'Polished',rough:.2,brush:0,mirror:.35},
+  {id:'satin',name:'Satin',rough:.55,brush:.015,mirror:.1},
+  {id:'brushed',name:'Brushed',rough:.4,brush:.07,mirror:.05},
   {id:'mirror',name:'Mirror chrome',rough:.09,brush:0,mirror:1}];
 const LOOKS=[{id:'plate',name:'Plate or card'},{id:'chrome',name:'Chrome emboss'}];
 const TONES=[{id:'grey',name:'Grey',b:[124,124,124]},{id:'dark',name:'Dark',b:[52,53,56]},{id:'light',name:'Light',b:[206,206,204]},{id:'rose',name:'Rose',b:[190,150,150]}];
@@ -238,9 +238,9 @@ const PROFILES=[{id:'die',name:'Die (flat top)'},{id:'pillow',name:'Pillow (roun
 const STYLES=[{id:'emboss',name:'Embossed (raised)'},{id:'deboss',name:'Debossed (pressed in)'}];
 const MODES=[{id:'shape',name:'Shapes (crisp edges)'},{id:'photo',name:'Photo (soft relief)'}];
 const SHAPES=[{id:'round',name:'Rounded card'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
-const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'brushed',style:'emboss',mode:'shape',depth:50,round:10,thr:50,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:12,clear:false};
+const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'polished',style:'emboss',mode:'shape',depth:50,round:10,thr:50,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:12,clear:false};
 const S={...DEF};
-try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv)Object.assign(S,sv);else if(innerWidth<600)S.detail=800}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv){Object.assign(S,sv);if(!sv.v3){S.finish='polished';S.v3=1}}else{S.v3=1;if(innerWidth<600)S.detail=800}}catch(e){}
 const save=()=>{try{localStorage.setItem('metalDarkroom2',JSON.stringify(S))}catch(e){}};
 const cv=$('plate'),sheet=$('sheet');
 let img=null,imgId=0,H=null,hKey='';
@@ -331,7 +331,7 @@ const FS=`#version 300 es
 precision highp float;
 in vec2 v;out vec4 o;
 uniform sampler2D T;uniform vec2 px;uniform vec3 L;uniform float Z;
-uniform vec3 base;uniform vec3 specC;uniform float rough;uniform float isCard;uniform float brush;uniform float mirror;uniform float shadows;uniform float look;uniform float cut;
+uniform vec3 base;uniform vec3 specC;uniform float rough;uniform float isCard;uniform float brush;uniform float mirror;uniform float shadows;uniform float look;uniform float cut;uniform vec2 tilt;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -342,7 +342,7 @@ void main(){
   float hl=h(v-vec2(px.x,0.)),hr=h(v+vec2(px.x,0.)),hd=h(v-vec2(0.,px.y)),hu=h(v+vec2(0.,px.y));
   vec3 n=normalize(vec3((hl-hr)*Z*.5,(hd-hu)*Z*.5,1.));
   vec2 sp=v/px;
-  if(brush>0.){float b=(vn(vec2(sp.x*.015,sp.y*1.4))-.5)+(vn(vec2(sp.x*.004,sp.y*.31))-.5)*.7;n=normalize(n+vec3(0.,b*brush,0.));}
+  if(brush>0.){float b=(vn(vec2(sp.x*.03,sp.y*2.2))-.5)+(vn(vec2(sp.x*.012,sp.y*.9))-.5)*.35;n=normalize(n+vec3(0.,b*brush,0.));}
   float grain=0.;
   if(isCard>.5){float f1=vn(sp*.42)-.5,f2=vn(sp*.42+31.7)-.5,f3=vn(sp*1.3+9.1)-.5;n=normalize(n+vec3(f1+f3*.4,f2-f3*.3,0.)*.16);grain=(vn(sp*.9+3.)-.5)*.05;}
   vec3 l=normalize(L);
@@ -383,12 +383,14 @@ void main(){
   }else{
     vec3 F=mix(base,vec3(1.),fr*.6);
     vec3 r=reflect(-V,n);
-    float ey=clamp(r.y*.55+.66+r.x*.08,0.,1.);
-    vec3 env=mix(vec3(.16,.17,.19),vec3(1.06),smoothstep(.28,.72,ey));
-    env=mix(env,vec3(.93),1.-mirror*.92);
-    c=base*(.30+.78*diff*sh)*mix(1.,env.x,.55+.4*mirror);
-    c+=F*specC/255.*D*.26*sh*(1.-mirror*.4);
-    c=mix(c,base*env*1.05*(.65+.35*sh)+specC/255.*D*.2*sh,mirror*.8);
+    // a soft studio reflection that sweeps across the plate and moves as it tilts
+    vec2 rr=r.xy+(v-.5)*vec2(.55,.95)+tilt*.6;
+    float band=exp(-pow((rr.y*1.1+rr.x*.45-.12)*(2.2+mirror*3.),2.));
+    float sky=smoothstep(-.7,.8,rr.y);
+    float ev=mix(.6,.95,sky)*(1.-mirror*.3)+band*(.3+.45*mirror);
+    c=base*(.32+.62*diff*sh)*(.5+.62*ev);
+    c+=F*specC/255.*D*.24*sh;
+    c=mix(c,base*1.12*ev*(.7+.3*sh)+specC/255.*D*.2*sh,mirror*.8);
     c*=mix(1.,ao,.75);
   }
   c=min(c,vec3(1.));
@@ -404,7 +406,7 @@ function initGL(){
   gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of['T','px','L','Z','base','specC','rough','isCard','brush','mirror','shadows','look','cut'])U[n]=gl.getUniformLocation(prog,n);
+  for(const n of['T','px','L','Z','base','specC','rough','isCard','brush','mirror','shadows','look','cut','tilt'])U[n]=gl.getUniformLocation(prog,n);
   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -428,7 +430,7 @@ function render(cut){
   gl.uniform3f(U.base,mt.b[0]/255,mt.b[1]/255,mt.b[2]/255);gl.uniform3fv(U.specC,mt.s||[255,255,255]);
   gl.uniform1f(U.rough,card?.85:fn.rough);gl.uniform1f(U.isCard,card?1:0);gl.uniform1f(U.brush,card?0:fn.brush);
   gl.uniform1f(U.mirror,card?0:fn.mirror);gl.uniform1f(U.shadows,S.shadows?1:0);
-  gl.uniform1f(U.look,chrome?1:0);gl.uniform1f(U.cut,cut?1:0);if(chrome){gl.uniform1f(U.rough,.16);gl.uniform1f(U.brush,0);gl.uniform1f(U.isCard,0)}
+  gl.uniform2f(U.tilt,tx,-ty);gl.uniform1f(U.look,chrome?1:0);gl.uniform1f(U.cut,cut?1:0);if(chrome){gl.uniform1f(U.rough,.16);gl.uniform1f(U.brush,0);gl.uniform1f(U.isCard,0)}
   cv.classList.toggle('flat',chrome);sheet.style.background=chrome?`rgb(${tn.b})`:'';
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   cv.style.transform=S.tilt||gyroOn?`rotateY(${tx*9}deg) rotateX(${ty*9}deg)`:'';

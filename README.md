@@ -28,7 +28,7 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 
 `metal/index.html` presses a picture into a 3D embossed plate, rendered live with WebGL2.
 
-- Metals (aluminium, steel, silver, gold, brass, copper, rose gold, gunmetal) with brushed, satin, polished or mirror chrome finishes, or card stocks (white, cream, blush, kraft, black)
+- Metals (aluminium, steel, silver, gold, brass, copper, rose gold, gunmetal) with polished, satin, brushed or mirror chrome finishes, or card stocks (white, cream, blush, kraft, black)
 - Embossed (raised) or debossed (pressed in); crisp die-cut shapes with rounded shoulders, or a soft photo relief
 - A Photoshop-style chrome emboss look (fill opacity 0, pillow-rounded edges, banded chrome highlights) on grey, dark, light or rose surfaces
 - Soft self-shadows and real-time lighting; move over the card to tilt it into the light, or turn on Gyro on a phone
