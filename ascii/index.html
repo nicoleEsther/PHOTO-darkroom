@@ -74,7 +74,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 .sheet.tw{background-image:var(--specks),var(--grain)!important;background-size:640px 640px,240px 240px}
 .sheet.tw #out{text-shadow:.25px .15px 0 currentColor,-.2px 0 .4px rgba(36,35,31,.35)}
 .sheet.over{outline:2px dashed #3b6fd8;outline-offset:-8px}
-#out{margin:0;font-family:"IBM Plex Mono",ui-monospace,monospace;line-height:1;white-space:pre;overflow:hidden;min-height:220px}
+#out{contain:content;margin:0;font-family:"IBM Plex Mono",ui-monospace,monospace;line-height:1;white-space:pre;overflow:hidden;min-height:220px}
 #out.grid i{display:inline-block;width:var(--cw);text-align:center;font-style:normal;overflow:visible}
 .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:11px}
 .ctl{display:grid;gap:18px}
@@ -221,7 +221,13 @@ function current(o){
 }
 
 /* image -> text */
-function convert(im,o){
+/* a smaller copy of big photos, made once, so sliders don't rescale a full-size photo every time */
+let smallSrc=null,smallOf=null;
+function small(im){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,m=1000;
+  if(Math.max(iw,ih)<=m)return im;if(smallOf===im)return smallSrc;
+  const f=m/Math.max(iw,ih),c=document.createElement('canvas');c.width=Math.round(iw*f);c.height=Math.round(ih*f);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);smallSrc=c;smallOf=im;return c}
+function convert(im,o){im=small(im);
   const set=current(o),braille=!!set.braille,tiles=set.tiles,L=set.L||1;
   const ar=(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
   const across=Math.max(1,Math.floor(+o.cols/L));
@@ -335,7 +341,11 @@ document.body.appendChild(meas);
 /* real width of one character, as a fraction of its line height, for the chosen set */
 /* width of each character the set uses; if they differ (borrowed glyphs like ★), lay every character in an equal slot */
 let grid=false,slot=.6;
+const cellCache={};
 function cellW(){
+  const ck=S.ramp+'|'+S.custom+'|'+fontOf();if(cellCache[ck]){const c=cellCache[ck];grid=c.g;slot=c.s;return c.w}
+  const r=cellW2();cellCache[ck]={g:grid,s:slot,w:r};return r}
+function cellW2(){
   const set=current(S),chars=set.braille?['⠀','⣿']:[...new Set(set.tiles.join('')||' ')];
   const ws=chars.map(c=>{meas.textContent=c.repeat(20);return meas.getBoundingClientRect().width/20/100}).filter(w=>w>.1&&w<2);
   if(!ws.length){grid=false;return .6}
@@ -357,8 +367,7 @@ function render(){
 function fit(){
   if(!last.cols)return;
   const cs=getComputedStyle(sheet),w=sheet.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  out.style.fontSize='100px';
-  const nat=out.scrollWidth||last.cols*60;
+  const nat=last.cols*(grid?slot:(last.cell||.6))*100||last.cols*60;
   // fit both the width and the screen height, so the save buttons stay in view
   const locked=getComputedStyle(document.body).overflow==='hidden';
   const maxH=locked?Math.max(120,sheet.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)):Math.max(260,innerHeight-(innerWidth>860?250:210)),byH=maxH/Math.max(1,last.rows);
@@ -396,6 +405,7 @@ for(const k of['cols','bri','con'])$(k).addEventListener('input',e=>{S[k]=+e.tar
 for(const k of['dither','invert','color','edges','sharpen','mirror','scan','vignette'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
 $('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paper=b.dataset.p;applyPaper();save();render();if(paperOf().font)document.fonts.load('40px '+paperOf().font).then(()=>render()).catch(()=>{})});
 if(document.fonts)document.fonts.ready.then(()=>{if(paperOf().font)render()});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{for(const k in cellCache)delete cellCache[k];render()});
 $('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a paper background.')});
 $('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 for(const l of document.querySelectorAll('label[for=file]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
