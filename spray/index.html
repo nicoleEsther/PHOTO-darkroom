@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f0eb">
+<title>Spray darkroom</title>
+<meta name="claude:search" content="A spray paint stencil effect maker. Upload a drawing or photo and it becomes a clean silhouette with a speckled, airbrushed halo of spray around its edge, as if painted over a stencil. Choose spraying around the outside, inside the edge or both, halo size, density, edge darkness, clumps and grain, close gaps and fill enclosed shapes, pick colours, and save a PNG with or without a background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#e6e1f0;--aida:#f3efe6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%}
+button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #6f6496;outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;background:var(--btn);border:1px solid #9c9b97;border-radius:2px;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3,0 1px 0 rgba(0,0,0,.06);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.b:hover{background:#e6e5e1}.b:active{box-shadow:inset 0 2px 0 #b9b8b3}
+.b[aria-pressed=true]{background:var(--blue);border-color:#a99ccc}
+@media(pointer:coarse){.b{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco canvas{position:absolute;opacity:.55}
+@media(max-width:860px){#deco canvas{opacity:.3}#deco canvas:nth-child(n+3){display:none}}
+nav{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(3vw,16px) 18px}
+.logo{color:inherit;text-decoration:none;font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo:hover{opacity:.7}
+.logo i{font:italic 400 25px/1 "Instrument Serif",serif;letter-spacing:0}
+.box{justify-self:end;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.box b{font-weight:500;letter-spacing:.1em}
+@media(max-width:860px){
+nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.box span{display:none}}
+@media(max-width:380px){.box{display:none}}
+</style>
+<div id="deco" aria-hidden="true"></div>
+<nav>
+  <a class="logo" id="home" href="../" title="Back to home">SPRAY<i>darkroom</i></a>
+  <button class="b" id="snd" aria-pressed="true">Sound on</button>
+  <div class="box"><span>Size:</span> <b id="dims"></b></div>
+</nav>
+<input type="file" id="file" accept="image/*" hidden>
+
+<style>
+main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(12px,4vh,48px) max(3vw,16px) 64px}
+.win{width:min(1120px,100%);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(20px,3.5vw,40px)}
+.win h1{font:400 clamp(30px,4vw,44px)/1.05 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
+.win h1 i{font-style:italic}
+.lede{max-width:64ch;margin:0 auto 22px;text-align:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;grid-template-areas:"view rtop" "view rbot";gap:20px 24px;align-items:start}
+.rtop{grid-area:rtop;display:grid;gap:8px}.rbot{grid-area:rbot;display:grid;gap:20px}.viewer{grid-area:view}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rtop" "view" "rbot";gap:16px}}
+@media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}}
+</style>
+<main>
+  <section class="win">
+    <h1>Drawings, sprayed<br><i>over a stencil</i></h1>
+    <p class="lede">Turn a drawing into a clean silhouette with a speckled spray halo around its edge, like paint sprayed over a cut-out stencil.</p>
+
+    <div class="work">
+<style>
+.drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--blue);border-color:#8f84b4}
+.drop pre{margin:0;font:9px/1 "IBM Plex Mono",monospace;color:#8f8d87}
+.drop strong{font:400 22px/1.05 "Instrument Serif",serif;color:#3a3a37}
+.drop small{color:var(--mute);font-size:11px}
+.tc{display:none}
+@media(hover:none) and (pointer:coarse){.dk{display:none!important}.tc{display:block}span.tc{display:inline}}
+@media(max-width:860px){.drop{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:14px;gap:4px 14px}.drop pre{grid-row:1/4}.drop .b{grid-column:2;min-height:44px}}
+.prow{display:flex;gap:6px}
+.paste{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 10px;background:var(--paper);border:1px dashed #9c9b97;color:var(--mute);caret-color:transparent;font-size:11.5px;text-align:center;cursor:text;overflow:hidden;white-space:nowrap}
+.paste:empty::before{content:attr(data-ph)}
+.paste:focus{outline:none;border-style:solid;border-color:#8f84b4;background:var(--blue);color:var(--ink)}
+.paste:focus:empty::before{content:attr(data-on)}
+@media(pointer:coarse){.paste{min-height:44px}}
+</style>
+      <div class="rtop">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a photo: drop one here or choose one">
+<pre>  .:::::.
+ .::   ::.
+  '::::::'</pre>
+        <strong class="dk">Drag &amp; drop a drawing</strong><strong class="tc">Add a drawing</strong>
+        <small class="dk">Dark lines on a light background work best</small><small class="tc">From Photos, Camera or Files</small>
+        <span class="b" style="background:var(--btn)"><span class="dk">Choose from folder</span><span class="tc">Choose photo</span></span>
+      </div>
+      <div class="prow">
+        <div class="paste" id="paste" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="Paste a photo here" data-ph="Paste a copied photo here" data-on="Ctrl/Cmd+V, or long-press and Paste"></div>
+        <button class="b" id="pbtn">Paste</button>
+      </div>
+      </div>
+
+
+<style>
+.viewer{display:grid;gap:8px}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:11.5px}
+.sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);display:grid;place-items:center;padding:clamp(14px,4%,36px);min-height:240px}
+.sheet.over{outline:2px dashed #8f84b4;outline-offset:-8px}
+#pv{display:block;max-width:100%;max-height:min(72vh,780px);width:auto;height:auto;box-shadow:0 10px 24px -12px rgba(0,0,0,.35);background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
+.saves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+.saves .b{min-height:44px;padding:0 8px}
+.sv{background:var(--blue)!important;border-color:#a99ccc!important}
+.clr{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.clr input{accent-color:#6f6496;width:15px;height:15px}
+@media(pointer:coarse){.clr{min-height:46px}}
+</style>
+      <div class="viewer">
+        <div class="vbar"><span>Preview</span><span id="busy"></span></div>
+        <div class="sheet" id="sheet"><canvas id="pv" aria-label="Spray stencil preview"></canvas></div>
+        <div class="cap"><span id="meta">Sample butterfly, upload your own drawing to replace it</span><span id="capTxt"></span></div>
+        <div class="saves">
+          <button class="b sv" id="savePng">Save .png</button>
+          <button class="b" id="shuffle">Re-spray</button>
+          <button class="b" id="compare" aria-pressed="false">Show original</button>
+        </div>
+        <label class="clr"><input type="checkbox" id="clear"> Transparent background (spray only)</label>
+      </div>
+
+<style>
+.ctl{display:grid;gap:18px}
+.ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
+.row{display:grid;grid-template-columns:82px minmax(0,1fr) 38px;align-items:center;gap:8px}
+input[type=range]{width:100%;height:32px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#a6a5a0;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--btn);border:1px solid #8a8984;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:4px;background:#a6a5a0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--btn);border:1px solid #8a8984}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .b{min-height:32px;padding:0 12px;font-size:10.5px}
+.sub{margin:12px 0 8px;color:#55534f}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.tog input{accent-color:#6f6496;width:15px;height:15px}
+.pal{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pal button{width:30px;height:30px;border:1px solid #8a8984;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.pal button[aria-pressed=true]{outline:2px solid #2a2a28;outline-offset:2px}
+.pal label{position:relative;width:30px;height:30px;border:1px dashed #8a8984;display:grid;place-items:center;font-size:15px;cursor:pointer;background:var(--paper)}
+.pal label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+@media(pointer:coarse){.chips .b{min-height:42px}.tog label{min-height:46px;font-size:13px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}.pal button,.pal label{width:38px;height:38px}}
+#toast{min-height:20px;text-align:center;margin-top:10px;color:#4f4677}
+dialog{border:1px solid var(--edge);background:var(--panel);padding:20px;max-width:min(92vw,900px);max-height:90vh;overflow:auto}
+dialog img{background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;max-width:100%;max-height:68vh;margin:12px auto;border:1px solid var(--edge)}
+dialog::backdrop{background:rgba(242,240,235,.75)}
+</style>
+      <div class="rbot">
+      <div class="ctl">
+        <div>
+          <h2>Spray</h2>
+          <div class="chips" id="dirs"></div>
+          <div class="row" style="margin-top:8px"><label for="halo">Halo size</label><input type="range" id="halo" min="4" max="200" value="34"><input type="number" id="haloV" aria-label="Halo size, type a number"></div>
+          <div class="row"><label for="dens">Density</label><input type="range" id="dens" min="5" max="100" value="70"><input type="number" id="densV" aria-label="Density, type a number"></div>
+          <div class="row"><label for="edge">Edge</label><input type="range" id="edge" min="0" max="100" value="65"><input type="number" id="edgeV" aria-label="Edge, type a number"></div>
+          <div class="row"><label for="clump">Clumps</label><input type="range" id="clump" min="0" max="100" value="55"><input type="number" id="clumpV" aria-label="Clumps, type a number"></div>
+          <div class="row"><label for="grain">Grain</label><input type="range" id="grain" min="1" max="6" value="1"><input type="number" id="grainV" aria-label="Grain, type a number"></div>
+        </div>
+        <div>
+          <h2>Shape</h2>
+          <div class="row"><label for="thr">Threshold</label><input type="range" id="thr" min="5" max="95" value="80"><input type="number" id="thrV" aria-label="Threshold, type a number"></div>
+          <div class="row"><label for="gap">Close gaps</label><input type="range" id="gap" min="0" max="80" value="40"><input type="number" id="gapV" aria-label="Close gaps, type a number"></div>
+          <div class="row"><label for="detail">Detail</label><input type="range" id="detail" min="600" max="2400" step="100" value="1400"><input type="number" id="detailV" aria-label="Detail, type a number"></div>
+          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="fill" checked> Fill enclosed shapes</label><label><input type="checkbox" id="invert"> Light parts are the shape</label></div>
+        </div>
+        <div>
+          <h2>Colours</h2>
+          <p class="sub" style="margin-top:0">Spray</p><div class="pal" id="palSpray"></div>
+          <p class="sub">Background</p><div class="pal" id="palBg"></div>
+          <p class="sub">Silhouette</p><div class="pal" id="palShape"></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div style="text-align:center">Right-click or long-press the image to save it.</div>
+  <img id="dlgImg" alt="Saved image">
+  <form method="dialog" style="text-align:center"><button class="b">Close</button></form>
+</dialog>
+
+<script>
+{if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:'){const h=document.getElementById('home');if(h)h.href='https://claude.ai/artifact/8FxA1veTiMxwAHhzaawywR'}}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DIRS=[{id:'out',name:'Around the outside'},{id:'in',name:'Inside the edge'},{id:'both',name:'Both sides'}];
+const PAL=['#1a1a1a','#3a3a3a','#6b6b6b','#b2b2b2','#ffffff','#f6f2ea','#2d2a40','#7a2e3b','#e57d97','#f3b9c6','#9fbfe0','#c3b6e3','#a8d5b0','#f6d37a'];
+const DEF={dir:'out',halo:34,dens:70,edge:65,clump:55,grain:1,thr:80,gap:40,detail:1400,fill:true,invert:false,spray:'#1a1a1a',bg:'#ffffff',shape:'#ffffff',clear:false,seed:1};
+const S={...DEF};
+try{const sv=JSON.parse(localStorage.getItem('sprayDarkroom2')||'null');if(sv)Object.assign(S,sv);else if(innerWidth<600)S.detail=1000}catch(e){}
+const save=()=>{try{localStorage.setItem('sprayDarkroom2',JSON.stringify(S))}catch(e){}};
+const pv=$('pv'),sheet=$('sheet');
+let img=null,imgId=0,SH=null,shKey='',out=null,showOrig=false;
+
+/* exact Euclidean distance transform: distance from each pixel to the nearest pixel where on(i) */
+function edt(on,W,H){
+  const INF=1e20,g=new Float64Array(W*H),n=Math.max(W,H),f=new Float64Array(n),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1);
+  for(let i=0;i<W*H;i++)g[i]=on(i)?0:INF;
+  const pass=len=>{let k=0;v[0]=0;z[0]=-INF;z[1]=INF;
+    for(let q=1;q<len;q++){let s;do{const p=v[k];s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p);if(s<=z[k])k--;else break}while(k>=0);k++;v[k]=q;z[k]=s;z[k+1]=INF}
+    k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;const p=v[k];d[q]=(q-p)*(q-p)+f[p]}};
+  for(let x=0;x<W;x++){for(let y=0;y<H;y++)f[y]=g[y*W+x];pass(H);for(let y=0;y<H;y++)g[y*W+x]=d[y]}
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++)f[x]=g[y*W+x];pass(W);for(let x=0;x<W;x++)g[y*W+x]=d[x]}
+  const o=new Float32Array(W*H);for(let i=0;i<W*H;i++)o[i]=Math.sqrt(g[i]);return o;
+}
+
+/* ---------- 1. the silhouette ---------- */
+function shape(){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,f=S.detail/Math.max(iw,ih);
+  const pad=Math.round(S.detail*.12),W=Math.max(16,Math.round(iw*f))+pad*2,H=Math.max(16,Math.round(ih*f))+pad*2;
+  const key=[imgId,W,H,S.thr,S.gap,S.fill,S.invert].join('|');
+  if(key===shKey&&SH)return;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.imageSmoothingQuality='high';g.drawImage(img,pad,pad,W-pad*2,H-pad*2);
+  const d=g.getImageData(0,0,W,H).data,N=W*H,t=S.thr/100,ink=new Uint8Array(N);
+  for(let i=0;i<N;i++){const l=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;ink[i]=S.invert?(l>1-t?1:0):(l<t?1:0)}
+  const sc=Math.max(W,H)/1000,gp=S.gap*sc;
+  // close gaps: grow the ink, fill what it encloses, then shrink back
+  let grown=ink;if(gp>0){const dI=edt(i=>ink[i],W,H);grown=new Uint8Array(N);for(let i=0;i<N;i++)grown[i]=dI[i]<=gp?1:0}
+  let sil=grown;
+  if(S.fill){const seen=new Uint8Array(N),q=new Int32Array(N);let h=0,tl=0;
+    const push=i=>{if(!seen[i]&&!grown[i]){seen[i]=1;q[tl++]=i}};
+    for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+    while(h<tl){const i=q[h++],x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<N-W)push(i+W)}
+    sil=new Uint8Array(N);for(let i=0;i<N;i++)sil[i]=seen[i]?0:1}
+  if(gp>0){const dO=edt(i=>!sil[i],W,H),s2=new Uint8Array(N);for(let i=0;i<N;i++)s2[i]=dO[i]>gp?1:0;sil=s2}
+  const dOut=edt(i=>sil[i],W,H),dIn=edt(i=>!sil[i],W,H);
+  SH={W,H,sc,sil,dOut,dIn};shKey=key;
+}
+
+/* ---------- 2. the spray ---------- */
+function hash(x,y,s){let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function spray(){
+  const {W,H,sc,sil,dOut,dIn}=SH,N=W*H,halo=Math.max(1,S.halo*sc),dens=S.dens/100,edge=S.edge/100,clump=S.clump/100,gr=Math.max(1,Math.round(S.grain*Math.max(1,sc*.8)));
+  const cs=rgb(S.spray),cb=rgb(S.bg),ck=rgb(S.shape),seed=S.seed|0,ns=24*sc;
+  const im=new ImageData(W,H),o=im.data,clear=S.clear;
+  for(let i=0;i<N;i++){const isS=sil[i],c=isS?ck:cb,j=i*4;o[j]=c[0];o[j+1]=c[1];o[j+2]=c[2];o[j+3]=clear?0:255}
+  for(let y=0;y<H;y+=gr)for(let x=0;x<W;x+=gr){
+    const i=y*W+x,isS=sil[i];
+    if(S.dir==='out'&&isS||S.dir==='in'&&!isS)continue;
+    const dd=isS?dIn[i]:dOut[i];if(dd>halo*3.2)continue;
+    const tt=dd/halo;
+    let p=Math.exp(-tt*tt*1.15)*dens;
+    const n=vnoise(x/ns,y/ns,seed)*.65+vnoise(x/(ns*.35),y/(ns*.35),seed+5)*.35;
+    p*=Math.max(0,1+(n*2-1)*clump*1.5);
+    p+=edge*Math.exp(-dd/(1.4*sc+gr*.5))*(.55+.45*n);
+    if(hash(x,y,seed+11)>=Math.min(1,p))continue;
+    for(let yy=y;yy<Math.min(H,y+gr);yy++)for(let xx=x;xx<Math.min(W,x+gr);xx++){const j=(yy*W+xx)*4;o[j]=cs[0];o[j+1]=cs[1];o[j+2]=cs[2];o[j+3]=255}
+  }
+  return im;
+}
+
+/* ---------- show ---------- */
+function show(){
+  const box=sheet.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  if(showOrig){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.min(1,(box.width-40)*dpr/iw,innerHeight*.72*dpr/ih);
+    pv.width=Math.round(iw*s);pv.height=Math.round(ih*s);pv.style.width=pv.width/dpr+'px';const g=pv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pv.width,pv.height);g.drawImage(img,0,0,pv.width,pv.height);return}
+  if(!out)return;
+  const full=document.createElement('canvas');full.width=SH.W;full.height=SH.H;full.getContext('2d').putImageData(out,0,0);
+  const s=Math.min(1,Math.max(200,box.width-40)*dpr/SH.W,Math.min(innerHeight*.72,780)*dpr/SH.H);
+  pv.width=Math.round(SH.W*s);pv.height=Math.round(SH.H*s);pv.style.width=pv.width/dpr+'px';
+  const g=pv.getContext('2d');g.imageSmoothingQuality='high';g.clearRect(0,0,pv.width,pv.height);g.drawImage(full,0,0,pv.width,pv.height);
+  $('dims').textContent=`${SH.W}×${SH.H}`;
+  $('capTxt').textContent=`${(DIRS.find(d=>d.id===S.dir)||DIRS[0]).name.toLowerCase()} · halo ${S.halo}`;
+}
+let timer=0;
+function run(){if(!img)return;$('busy').textContent='Spraying…';clearTimeout(timer);
+  timer=setTimeout(()=>{shape();out=spray();$('busy').textContent='';show()},20)}
+let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAnimationFrame(show)});ro.observe(sheet);
+
+/* ---------- controls ---------- */
+const NUMS=['halo','dens','edge','clump','grain','thr','gap','detail'];
+function palette(el,key){
+  $(el).innerHTML=PAL.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${S[key].toLowerCase()===c}"></button>`).join('')
+    +`<label title="Pick any colour" style="background:${PAL.includes(S[key].toLowerCase())?'var(--paper)':S[key]}">+<input type="color" value="${S[key]}" aria-label="Pick any colour"></label>`;
+}
+function sync(){
+  $('dirs').innerHTML=DIRS.map(o=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${S.dir===o.id}">${o.name}</button>`).join('');
+  for(const k of NUMS){$(k).value=S[k];$(k+'V').value=S[k]}
+  for(const k of['fill','invert','clear'])$(k).checked=!!S[k];
+  palette('palSpray','spray');palette('palBg','bg');palette('palShape','shape');
+}
+$('dirs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dir=b.dataset.v;sync();save();run()});
+for(const k of NUMS)$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();run()});
+for(const k of['fill','invert','clear'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();run()});
+for(const[el,key]of[['palSpray','spray'],['palBg','bg'],['palShape','shape']]){
+  $(el).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.c;palette(el,key);save();run()});
+  $(el).addEventListener('input',e=>{if(e.target.type!=='color')return;S[key]=e.target.value;e.target.parentNode.style.background=S[key];$(el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));save();run()});
+}
+$('shuffle').addEventListener('click',()=>{S.seed=(S.seed||1)+1;save();run()});
+$('compare').addEventListener('click',()=>{showOrig=!showOrig;$('compare').setAttribute('aria-pressed',showOrig);$('compare').textContent=showOrig?'Show spray':'Show original';show()});
+
+let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3200)}
+
+/* ---------- loading: drop, choose, paste ---------- */
+function loadSrc(src,name){const i=new Image();i.onload=()=>{img=i;imgId++;$('meta').textContent=`${name}, ${i.naturalWidth}×${i.naturalHeight}`;run()};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
+function load(file){if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');loadSrc(URL.createObjectURL(file),file.name||'Pasted image')}
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+const hi=on=>{drop.classList.toggle('over',on);sheet.classList.toggle('over',on)};
+document.addEventListener('dragover',e=>{e.preventDefault();hi(true)});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)hi(false)});
+document.addEventListener('drop',e=>{e.preventDefault();hi(false);const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+const pbox=$('paste');
+document.addEventListener('paste',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const cd=e.clipboardData,inBox=!!e.target.closest?.('#paste');
+  const it=[...(cd?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  const f=it?it.getAsFile():cd?.files?.[0];
+  if(f){e.preventDefault();load(f);pbox.textContent='';pbox.blur();return}
+  if(inBox){e.preventDefault();const m=(cd?.getData('text/html')||'').match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
+    if(m){loadSrc(m[1],'Pasted image');pbox.blur()}else toast('There\'s no image on the clipboard.')}
+});
+pbox.addEventListener('input',()=>{pbox.textContent=''});
+pbox.addEventListener('drop',e=>e.preventDefault());
+$('pbtn').addEventListener('click',async()=>{
+  try{const items=await navigator.clipboard.read();
+    for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);load(new File([b],'Pasted image',{type:ty}));return}}
+    toast('There\'s no image on the clipboard.')}
+  catch(e){pbox.focus();toast('Press Ctrl/Cmd+V, or long-press the box and tap Paste.')}
+});
+
+/* ---------- saving ---------- */
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
+$('savePng').addEventListener('click',()=>{if(!out)return;
+  const c=document.createElement('canvas');c.width=SH.W;c.height=SH.H;c.getContext('2d').putImageData(out,0,0);
+  c.toBlob(async b=>{const name='spray-stencil.png';
+    if(dl){try{await dl.save({filename:name,data:b});toast('Saved '+name);return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
+    $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
+
+/* ---------- sample: a line-drawn butterfly ---------- */
+function sample(){
+  const c=document.createElement('canvas');c.width=1000;c.height=820;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1000,820);g.strokeStyle='#111';g.fillStyle='#fff';g.lineWidth=7;g.lineJoin='round';g.lineCap='round';
+  const wings=()=>{
+    g.beginPath();g.moveTo(506,372);g.bezierCurveTo(560,210,780,90,905,118);g.bezierCurveTo(950,190,870,320,720,392);g.bezierCurveTo(630,430,550,412,506,392);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(506,408);g.bezierCurveTo(620,420,770,470,752,585);g.bezierCurveTo(735,660,660,700,628,742);g.bezierCurveTo(600,705,566,690,540,660);g.bezierCurveTo(515,600,508,500,506,430);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(628,742);g.lineTo(640,790);g.stroke();
+    g.beginPath();g.moveTo(560,260);g.quadraticCurveTo(640,230,720,250);g.stroke();
+    g.beginPath();g.moveTo(560,470);g.quadraticCurveTo(640,500,700,560);g.stroke()};
+  wings();g.save();g.translate(1000,0);g.scale(-1,1);wings();g.restore();
+  g.fillStyle='#111';g.beginPath();g.ellipse(500,430,15,118,0,0,Math.PI*2);g.fill();
+  g.lineWidth=5;g.beginPath();g.moveTo(494,318);g.quadraticCurveTo(470,250,430,215);g.moveTo(506,318);g.quadraticCurveTo(530,250,570,215);g.stroke();
+  return c;
+}
+sync();img=sample();run();
+}
+</script>
+
+<style>
+/* roomier layout, bigger controls, typed numbers */
+.win{width:min(1440px,100%)}
+main{padding-left:max(2vw,12px);padding-right:max(2vw,12px)}
+.work{grid-template-columns:minmax(0,1fr) 360px;column-gap:28px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+body{font-size:14px}
+.b{min-height:44px;padding:0 20px;font-size:12px}
+.chips .b{min-height:42px;padding:0 14px;font-size:11.5px}
+.tog label,.clr{min-height:46px;font-size:13.5px}
+.tog input,.clr input{width:18px;height:18px}
+.mid .b,.saves .b{min-height:54px;font-size:13px}
+.drop .b{min-height:46px}
+.paste{min-height:46px}
+.row{grid-template-columns:96px minmax(0,1fr) 86px;gap:10px;min-height:46px}
+.row input[type=number]{width:100%;height:38px;padding:0 8px 0 10px;text-align:left;background:var(--paper);border:1px solid #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);font:16px "IBM Plex Mono",monospace;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-inner-spin-button{opacity:.6;margin-left:10px;height:26px}
+.row input[type=number]:disabled{opacity:.5}
+nav{grid-template-columns:1fr auto auto!important}
+#snd{min-height:36px;padding:0 12px;font-size:10.5px}
+</style>
+<script>
+{
+/* type an exact number next to each slider */
+for(const n of document.querySelectorAll('.row input[type=number]')){
+  const r=document.getElementById(n.id.slice(0,-1));if(!r)continue;
+  n.min=r.min;n.max=r.max;n.step=r.step||1;n.value=r.value;n.disabled=r.disabled;
+  n.addEventListener('change',()=>{let v=Math.round(+n.value);if(!isFinite(v))v=+r.value;v=Math.max(+r.min,Math.min(+r.max,v));n.value=v;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()});
+  new MutationObserver(()=>{n.disabled=r.disabled}).observe(r,{attributes:true,attributeFilter:['disabled']});
+}
+/* soft, creamy click sounds */
+let on=true;try{on=localStorage.getItem('darkroomSound')!=='off'}catch(e){}
+const btn=document.getElementById('snd');
+const show=()=>{if(btn){btn.textContent=on?'Sound on':'Sound off';btn.setAttribute('aria-pressed',on)}};show();
+let ac=null,last=0;
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function noise(a,dur){const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=a.createBufferSource();s.buffer=b;return s}
+/* creamy mechanical keyboard: soft click, deep thock, gentle release */
+function burst(a,t,dur,type,freq,q,gain,dest){const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f).connect(g).connect(dest);n.start(t);n.stop(t+dur+.01)}
+function tone(a,t,f0,f1,dur,gain,dest){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.01)}
+function key(kind){
+  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime+.001,j=.94+Math.random()*.12;
+  // creamy, thocky board: everything rounded off above ~2.4kHz
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=.5;
+  const out=a.createGain();out.gain.value=1;out.connect(lp).connect(a.destination);
+  if(kind==='down'){
+    burst(a,t,.009,'bandpass',1700*j,.9,.16,out);          // soft top click
+    burst(a,t+.008,.045,'bandpass',780*j,1.1,.34,out);     // creamy bottom-out
+    tone(a,t+.008,190*j,105*j,.075,.22,out);               // deep thock body
+  }else if(kind==='up'){
+    burst(a,t,.014,'bandpass',1200*j,1,.09,out);
+    tone(a,t,260*j,170*j,.035,.06,out);
+  }else{
+    burst(a,t,.007,'bandpass',1900*j,1,.07,out);           // slider tick
+  }
+}
+function thock(soft){key(soft?'tick':'down')}
+const hit='button,.b,.tog label,.clr,summary,.sw,.drop,[role=tab]';
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit)){thock(false);held=1}},true);
+let held=null;
+document.addEventListener('pointerup',e=>{if(held){key('up');held=null}},true);
+document.addEventListener('pointercancel',()=>{held=null},true);
+document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))key('up')},true);
+document.addEventListener('input',e=>{if(e.target.type!=='range')return;const now=performance.now();if(now-last<45)return;last=now;thock(true)},true);
+if(btn)btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('darkroomSound',on?'on':'off')}catch(e){}show();if(on)thock(false)});
+}
+</script>
+</body>
+</html>

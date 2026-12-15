@@ -1,6 +1,6 @@
 # Photo darkroom
 
-A website so that I can turn my sketches and photos into ASCII art, cross stitch patterns and embossed metal plates, and make repeating backgrounds.
+A website so that I can turn my sketches and photos into ASCII art, cross stitch patterns embossed metal plates and spray-painted stencils, and make repeating backgrounds.
 
 Live at https://nicoleesther.github.io/PHOTO-darkroom/
 
@@ -45,6 +45,15 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 - One-tap presets, and output sizes for phone wallpapers, desktops, Instagram posts and stories, or A4 print
 - Save a `.png`, with or without a background
 
+## Spray darkroom
+
+`spray/index.html` turns a drawing into a white silhouette with a speckled spray-paint halo, like paint sprayed over a cut-out stencil.
+
+- Spray around the outside, inside the edge, or both
+- Halo size, density, edge darkness, clumps and grain, with a Re-spray button
+- Threshold, gap closing and filling of enclosed shapes, so line drawings become solid silhouettes
+- Any spray, background and silhouette colours; save a `.png`, with or without a background
+
 ## Running it
 
-Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/`, the metal page is at `/metal/` and the pattern page is at `/pattern/`.
+Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/`, the metal page is at `/metal/`, the pattern page is at `/pattern/` and the spray page is at `/spray/`.

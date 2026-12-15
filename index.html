@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Darkroom</title>
-<meta name="claude:search" content="Home page for Darkroom, four free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, Stitch darkroom turns it into a counted cross stitch chart, Metal darkroom presses it into an embossed metal plate, and Pattern darkroom makes repeating backgrounds like star grids, polka dots and plaid. Four large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
+<meta name="claude:search" content="Home page for Darkroom, five free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, Stitch darkroom turns it into a counted cross stitch chart, Metal darkroom presses it into an embossed metal plate, Pattern darkroom makes repeating backgrounds like star grids, polka dots and plaid, and Spray darkroom turns a drawing into a silhouette with a speckled spray-paint stencil halo. Five large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,7 @@ nav{position:relative;z-index:2;display:flex;justify-content:space-between;align
 <div id="deco" aria-hidden="true"></div>
 <nav>
   <div class="logo">PHOTO<i>darkroom</i></div>
-  <div class="box">4 tools · free · no sign-up</div>
+  <div class="box">5 tools · free · no sign-up</div>
 </nav>
 
 <style>
@@ -39,8 +39,9 @@ main{position:relative;z-index:1;padding:clamp(16px,6vh,72px) max(3vw,16px) 64px
 h1{font:400 clamp(38px,6vw,64px)/1.02 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
 h1 i{font-style:italic}
 .lede{max-width:52ch;margin:0 auto clamp(28px,5vh,48px);text-align:center;font-size:14px}
-.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
-@media(max-width:1240px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
+.pick>.card{grid-column:span 2}.pick>.card:nth-child(4){grid-column:2/span 2}
+@media(max-width:1100px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}.pick>.card,.pick>.card:nth-child(4){grid-column:auto}}
 @media(max-width:680px){.pick{grid-template-columns:minmax(0,1fr)}}
 .card{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:clamp(16px,2.4vw,26px);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 1px 0 #fff inset,0 26px 46px -24px rgba(0,0,0,.42)}
@@ -56,8 +57,8 @@ h1 i{font-style:italic}
 footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
 </style>
 <main>
-  <h1>Photos, developed<br><i>in text, thread, metal and pattern</i></h1>
-  <p class="lede">Pick a darkroom. Turn a photo into ASCII art, a cross stitch chart or an embossed plate, or make a repeating background from scratch.</p>
+  <h1>Photos, developed<br><i>in text, thread, metal, pattern and spray</i></h1>
+  <p class="lede">Pick a darkroom. Turn a photo into ASCII art, a cross stitch chart, an embossed plate or a spray-painted stencil, or make a repeating background from scratch.</p>
 
   <div class="pick">
     <a class="card" id="toAscii" href="ascii/">
@@ -96,6 +97,15 @@ footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
       </div>
       <span class="go">Open pattern →</span>
     </a>
+    <a class="card" id="toSpray" href="spray/">
+      <div class="shot"><canvas id="artY" aria-label="Spray stencil preview"></canvas></div>
+      <div>
+        <h2>Spray <i>darkroom</i></h2>
+        <p>Turn a drawing into a white silhouette with a speckled spray halo, like paint over a stencil.</p>
+        <ul><li>Outside or inside spray</li><li>Halo, grain, clumps</li><li>Any colours</li></ul>
+      </div>
+      <span class="go">Open spray →</span>
+    </a>
   </div>
   <footer>Everything runs in your browser. Your photos never leave your device.</footer>
 </main>
@@ -109,6 +119,7 @@ if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:
   $('toStitch').href='https://claude.ai/artifact/CmGn8pCp3PEJXmTTWGQWJ2';
   $('toMetal').href='https://claude.ai/artifact/VbUpZgH8RGffisQ2qCBqDn';
   $('toPattern').href='https://claude.ai/artifact/5MLAMBa9ky8vTiYCrVMM76';
+  $('toSpray').href='https://claude.ai/artifact/SqBuqNTSaA9gQAjKuLRGLQ';
 }
 function scene(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c}
 const ball=(g,x,y,r,a,b)=>{const gr=g.createRadialGradient(x-r*.4,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -187,8 +198,23 @@ function drawP(){
   for(let j=-1;j*sp<H+sp;j++)for(let i=-1;i*sp<W+sp;i++){const x=i*sp+(j&1?sp/2:0),y=j*sp;g.save();g.translate(x,y);g.scale(s,s);g.beginPath();
     for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?.45:1;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath();g.fillStyle=(i+j)&1?'#cfe3f3':'#b2b2b2';g.fill();g.restore()}
 }
-let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS();drawM();drawP()})});
-ro.observe($('shotA'));ro.observe($('artS'));ro.observe($('artM'));ro.observe($('artP'));
+/* Spray card: a star stencil with a speckled halo */
+function drawY(){
+  const cv=$('artY'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(!W||!H)return;cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const m=document.createElement('canvas');m.width=W;m.height=H;const mg=m.getContext('2d'),cx=W/2,cy=H/2+H*.03,R=Math.min(W,H)*.36;
+  mg.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?R*.45:R;mg.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}mg.closePath();mg.fill();
+  const md=mg.getImageData(0,0,W,H).data,im=g.getImageData(0,0,W,H),o=im.data,halo=Math.min(W,H)*.09;
+  const inS=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&md[(y*W+x)*4+3]>128;let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const step=Math.max(1,Math.round(dpr));
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(inS(x,y))continue;
+    let d=1e9;for(let a=0;a<16;a++){const ang=a*Math.PI/8;for(let t=1;t<halo*2.4;t+=Math.max(1,halo/10)){if(inS(Math.round(x+Math.cos(ang)*t),Math.round(y+Math.sin(ang)*t))){if(t<d)d=t;break}}}
+    const p=Math.exp(-((d/halo)**2)*1.1)*.75+.35*Math.exp(-d/(2*dpr));
+    if(rnd()<p)for(let yy=y;yy<Math.min(H,y+step);yy++)for(let xx=x;xx<Math.min(W,x+step);xx++){const j=(yy*W+xx)*4;o[j]=o[j+1]=o[j+2]=26}}
+  g.putImageData(im,0,0);
+}
+let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS();drawM();drawP();drawY()})});
+ro.observe($('shotA'));ro.observe($('artS'));ro.observe($('artM'));ro.observe($('artP'));ro.observe($('artY'));
 document.fonts?.ready.then(fitA);
 
 /* faint background pieces: one in text, one in thread */
