@@ -7,7 +7,7 @@
 <title>Ascii darkroom</title>
 <meta name="claude:search" content="A photo to ASCII art converter. Drag a photo into the drop box, choose one from a folder, or paste a copied photo, and it is redrawn in text characters using a full shading ramp, blocks, dots, braille or your own characters, with width, brightness and contrast sliders you can also type into,, dithering, invert, colour, outline, sharpen, mirror, scanlines and vignette looks, and paper styles like terminal green, blueprint, sepia and riso pink. Quiet off-white studio look with grey bevelled monospace buttons, a grey window panel with a thin serif heading, and faint ASCII drawings scattered around. Creamy, thocky mechanical keyboard sounds on every button, with a switch to turn them off. Copy the text or save it as .txt or .png, with an optional transparent background. Save and copy buttons sit right under the art. Works on phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--deco:#8f8d87;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#cfe3f3}
 *{box-sizing:border-box;min-width:0}
@@ -22,7 +22,7 @@ button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:t
 .b[aria-pressed=true]{background:var(--blue);border-color:#8ea9c0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>/*tw-paper*/:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16  0 0 0 0 .15  0 0 0 0 .13  0 0 0 .8 -.3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");--specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' fill='%233a3833' stroke='%233a3833'%3E%3Ccircle cx='207' cy='97' r='0.9' fill-opacity='0.16'/%3E%3Ccircle cx='526' cy='60' r='0.7' fill-opacity='0.16'/%3E%3Ccircle cx='325' cy='24' r='0.6' fill-opacity='0.25'/%3E%3Ccircle cx='154' cy='353' r='0.4' fill-opacity='0.36'/%3E%3Ccircle cx='79' cy='143' r='0.9' fill-opacity='0.30'/%3E%3Ccircle cx='40' cy='375' r='0.4' fill-opacity='0.39'/%3E%3Ccircle cx='30' cy='549' r='0.5' fill-opacity='0.25'/%3E%3Ccircle cx='346' cy='365' r='0.7' fill-opacity='0.35'/%3E%3Ccircle cx='116' cy='372' r='0.9' fill-opacity='0.20'/%3E%3Ccircle cx='62' cy='456' r='0.7' fill-opacity='0.16'/%3E%3Ccircle cx='132' cy='435' r='0.6' fill-opacity='0.34'/%3E%3Ccircle cx='298' cy='591' r='0.5' fill-opacity='0.22'/%3E%3Ccircle cx='508' cy='447' r='0.45' fill-opacity='0.17'/%3E%3Ccircle cx='192' cy='317' r='0.5' fill-opacity='0.33'/%3E%3Ccircle cx='184' cy='627' r='0.4' fill-opacity='0.28'/%3E%3Ccircle cx='106' cy='219' r='0.6' fill-opacity='0.26'/%3E%3Ccircle cx='616' cy='50' r='0.7' fill-opacity='0.29'/%3E%3Ccircle cx='560' cy='201' r='0.9' fill-opacity='0.24'/%3E%3Ccircle cx='318' cy='510' r='0.4' fill-opacity='0.36'/%3E%3Ccircle cx='605' cy='303' r='0.9' fill-opacity='0.17'/%3E%3Ccircle cx='468' cy='198' r='0.7' fill-opacity='0.40'/%3E%3Ccircle cx='526' cy='182' r='0.6' fill-opacity='0.37'/%3E%3Ccircle cx='222' cy='602' r='0.5' fill-opacity='0.19'/%3E%3Ccircle cx='75' cy='38' r='0.5' fill-opacity='0.18'/%3E%3Ccircle cx='158' cy='250' r='0.6' fill-opacity='0.17'/%3E%3Ccircle cx='287' cy='352' r='0.45' fill-opacity='0.35'/%3E%3Cpath d='M538 187q2 2 -2 -3' fill='none' stroke-width='.7' stroke-opacity='.4'/%3E%3Cpath d='M111 126q-3 -2 -5 -5' fill='none' stroke-width='.7' stroke-opacity='.4'/%3E%3Cpath d='M178 22q-0 2 -1 -2' fill='none' stroke-width='.7' stroke-opacity='.4'/%3E%3Cpath d='M434 329q-3 5 2 3' fill='none' stroke-width='.7' stroke-opacity='.4'/%3E%3Cpath d='M488 545q2 -4 5 -2' fill='none' stroke-width='.7' stroke-opacity='.4'/%3E%3C/svg%3E")}body{font-family:"Courier Prime",ui-monospace,Menlo,monospace!important;background-color:var(--bg);background-image:var(--specks),var(--grain)!important;background-size:640px 640px,240px 240px}.logo{font-family:"Special Elite","Courier Prime",monospace!important;letter-spacing:.02em!important}.logo i,h1 i{font-style:normal!important}h1,h2,.drop strong,.logo i{font-family:"Special Elite","Courier Prime",monospace!important;letter-spacing:.01em}h1{font-size:clamp(30px,4.6vw,52px)!important;line-height:1.12!important;color:#2f2e2b!important;text-shadow:.3px .2px 0 rgba(47,46,43,.35)}.card h2,.win h1{color:#2f2e2b!important}.card h2{font-size:clamp(22px,2.1vw,30px)!important}.drop strong{font-size:20px!important}.ctl h2,.sub,.cap{font-family:"Courier Prime",ui-monospace,monospace!important}button,input,select,textarea,.b{font-family:"Courier Prime",ui-monospace,monospace!important}.card,.win,dialog{background-image:var(--specks),var(--grain)!important;background-size:640px 640px,240px 240px;background-position:37px 91px,0 0}@media(max-width:600px){.logo{font-size:17px!important;letter-spacing:0!important}.logo i{font-size:19px!important}.box{font-size:10px!important;padding:6px 8px!important;white-space:nowrap}}.shot,.drop,.paste{background-image:var(--grain);background-size:240px 240px}</style></head>
 <body>
 
 <style>
@@ -71,6 +71,8 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 @media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}.sheet{padding:8px}#out{min-height:160px}}
 .sheet{position:relative;background:var(--paper);border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);padding:14px;overflow:hidden}
 .sheet.dark{background:#161615;color:#efede7}
+.sheet.tw{background-image:var(--specks),var(--grain)!important;background-size:640px 640px,240px 240px}
+.sheet.tw #out{text-shadow:.25px .15px 0 currentColor,-.2px 0 .4px rgba(36,35,31,.35)}
 .sheet.over{outline:2px dashed #3b6fd8;outline-offset:-8px}
 #out{margin:0;font-family:"IBM Plex Mono",ui-monospace,monospace;line-height:1;white-space:pre;overflow:hidden;min-height:220px}
 #out.grid i{display:inline-block;width:var(--cw);text-align:center;font-style:normal;overflow:visible}
@@ -199,7 +201,8 @@ const RAMPS=[
 const $=id=>document.getElementById(id);
 const out=$('out'),sheet=$('sheet');
 const S={ramp:'fine',custom:'',cols:110,bri:0,con:15,dither:false,invert:false,color:false,dark:false,clear:false,edges:false,sharpen:false,mirror:false,scan:false,vignette:false,paper:'white'};
-const PAPERS=[{id:'white',name:'Paper',bg:'#f8f7f3',ink:'#2a2a28'},{id:'dark',name:'Dark',bg:'#161615',ink:'#efede7',dark:1},{id:'terminal',name:'Terminal',bg:'#0b130c',ink:'#7dff8f',dark:1},{id:'blueprint',name:'Blueprint',bg:'#1c4c8a',ink:'#eaf2ff',dark:1},{id:'sepia',name:'Sepia',bg:'#f0e2c6',ink:'#5a3a1d'},{id:'risograph',name:'Riso pink',bg:'#fbe6ea',ink:'#e2457a'}];
+const PAPERS=[{id:'white',name:'Paper',bg:'#f8f7f3',ink:'#2a2a28'},{id:'dark',name:'Dark',bg:'#161615',ink:'#efede7',dark:1},{id:'terminal',name:'Terminal',bg:'#0b130c',ink:'#7dff8f',dark:1},{id:'blueprint',name:'Blueprint',bg:'#1c4c8a',ink:'#eaf2ff',dark:1},{id:'sepia',name:'Sepia',bg:'#f0e2c6',ink:'#5a3a1d'},{id:'risograph',name:'Riso pink',bg:'#fbe6ea',ink:'#e2457a'},{id:'typewriter',name:'Typewriter',bg:'#ecebe3',ink:'#24231f',font:'"Special Elite"',tex:1}];
+const fontOf=()=>(paperOf().font||'"IBM Plex Mono"')+', ui-monospace, monospace';
 const paperOf=()=>PAPERS.find(p=>p.id===S.paper)||PAPERS[0];
 let saved=null;try{saved=JSON.parse(localStorage.getItem('asciiDarkroom')||'null')}catch(e){}
 if(saved)Object.assign(S,saved);
@@ -365,7 +368,7 @@ function fit(){
 }
 const ro=new ResizeObserver(fit);ro.observe(sheet);
 
-function applyPaper(){const P=paperOf();S.dark=!!P.dark;sheet.style.background=P.bg;sheet.style.color=P.ink;
+function applyPaper(){const P=paperOf();S.dark=!!P.dark;sheet.style.background=P.bg;sheet.style.color=P.ink;sheet.classList.toggle('tw',!!P.tex);out.style.fontFamily=fontOf();meas.style.fontFamily=fontOf();
   $('papers').innerHTML=PAPERS.map(p=>`<button type="button" class="b" data-p="${p.id}" aria-pressed="${p.id===P.id}"><i style="background:${p.bg};box-shadow:inset 0 0 0 3px ${p.bg},inset 0 0 0 12px ${p.ink}"></i>${p.name}</button>`).join('')}
 function sync(){
   for(const k of['cols','bri','con']){$(k).value=S[k];$(k+'V').value=S[k]}
@@ -390,7 +393,8 @@ $('custom').addEventListener('input',e=>{S.custom=e.target.value;chips();save();
 let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 for(const k of['cols','bri','con'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();queue()});
 for(const k of['dither','invert','color','edges','sharpen','mirror','scan','vignette'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
-$('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paper=b.dataset.p;applyPaper();save();render()});
+$('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paper=b.dataset.p;applyPaper();save();render();if(paperOf().font)document.fonts.load('40px '+paperOf().font).then(()=>render()).catch(()=>{})});
+if(document.fonts)document.fonts.ready.then(()=>{if(paperOf().font)render()});
 $('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a paper background.')});
 $('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 for(const l of document.querySelectorAll('label[for=file]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
@@ -432,8 +436,12 @@ function toPNG(){
   const fs=14,cw=fs*(last.cell||.6),pd=28;
   const c=document.createElement('canvas');c.width=Math.ceil(last.cols*cw+pd*2);c.height=Math.ceil(last.rows*fs+pd*2);
   const g=c.getContext('2d');if(!S.clear){g.fillStyle=paperOf().bg;g.fillRect(0,0,c.width,c.height)}
-  g.font=`${fs}px "IBM Plex Mono", monospace`;g.textBaseline='top';g.textAlign='center';g.fillStyle=paperOf().ink;
-  let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];g.fillText(ch,pd+x*cw+cw/2,pd+r*fs);x++}});
+  const P=paperOf(),tw=!!P.tex;let seed=11;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  if(tw&&!S.clear){const id=g.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const v=(rnd()-.5)*14;d[i]+=v;d[i+1]+=v;d[i+2]+=v}g.putImageData(id,0,0);
+    g.fillStyle='rgba(58,56,51,.4)';for(let i=0,n=c.width*c.height/9000;i<n;i++){g.beginPath();g.arc(rnd()*c.width,rnd()*c.height,.4+rnd()*.9,0,7);g.fill()}}
+  g.font=`${fs}px ${fontOf()}`;g.textBaseline='top';g.textAlign='center';g.fillStyle=P.ink;
+  let k=0;last.lines.forEach((ln,r)=>{let x=0;for(const ch of ln){if(last.colors)g.fillStyle=last.colors[k++];
+    if(tw&&ch!==' '){g.globalAlpha=.72+rnd()*.28;g.fillText(ch,pd+x*cw+cw/2+(rnd()-.5)*.7,pd+r*fs+(rnd()-.5)*.8)}else g.fillText(ch,pd+x*cw+cw/2,pd+r*fs);x++}});g.globalAlpha=1;
   return c;
 }
 let dl=null;
