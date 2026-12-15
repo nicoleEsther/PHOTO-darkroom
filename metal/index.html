@@ -106,7 +106,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 .sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);overflow:hidden;display:grid;place-items:center;padding:clamp(18px,5%,48px);perspective:1400px;touch-action:none;min-height:240px}
 .sheet.over{outline:2px dashed #5b6a77;outline-offset:-8px}
 #plate.flat{filter:none}
-#plate{display:block;max-width:100%;max-height:min(70vh,760px);width:auto;height:auto;filter:drop-shadow(0 16px 18px rgba(40,36,30,.30)) drop-shadow(0 3px 4px rgba(40,36,30,.22));will-change:transform}
+#plate{display:block;max-width:100%;max-height:min(70vh,760px);width:auto;height:auto;filter:drop-shadow(0 4px 7px rgba(40,36,30,.22)) drop-shadow(0 1px 1px rgba(40,36,30,.3));will-change:transform}
 .nogl{padding:24px;text-align:center;color:var(--mute)}
 .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
 .saves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
@@ -190,7 +190,7 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
           <h2>Plate</h2>
           <div class="chips" id="shapes"></div>
           <div class="row" style="margin-top:8px"><label for="margin">Margin</label><input type="range" id="margin" min="0" max="30" value="10"><input type="number" id="marginV" aria-label="Margin, type a number"></div>
-          <div class="row"><label for="bevel">Bevel</label><input type="range" id="bevel" min="0" max="40" value="12"><input type="number" id="bevelV" aria-label="Bevel, type a number"></div>
+          <div class="row"><label for="bevel">Edge</label><input type="range" id="bevel" min="0" max="12" value="3"><input type="number" id="bevelV" aria-label="Edge, type a number"></div>
         </div>
       </div>
       </div>
@@ -238,9 +238,9 @@ const PROFILES=[{id:'die',name:'Die (flat top)'},{id:'pillow',name:'Pillow (roun
 const STYLES=[{id:'emboss',name:'Embossed (raised)'},{id:'deboss',name:'Debossed (pressed in)'}];
 const MODES=[{id:'shape',name:'Shapes (crisp edges)'},{id:'photo',name:'Photo (soft relief)'}];
 const SHAPES=[{id:'round',name:'Rounded card'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
-const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'polished',style:'emboss',mode:'shape',depth:50,round:10,thr:50,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:12,clear:false};
+const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'polished',style:'emboss',mode:'shape',depth:50,round:10,thr:50,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:3,clear:false};
 const S={...DEF};
-try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv){Object.assign(S,sv);if(!sv.v3){S.finish='polished';S.v3=1}}else{S.v3=1;if(innerWidth<600)S.detail=800}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv){Object.assign(S,sv);if(!sv.v3){S.finish='polished';S.v3=1}if(!sv.v4){S.bevel=3;S.v4=1}}else{S.v3=1;S.v4=1;if(innerWidth<600)S.detail=800}}catch(e){}
 const save=()=>{try{localStorage.setItem('metalDarkroom2',JSON.stringify(S))}catch(e){}};
 const cv=$('plate'),sheet=$('sheet');
 let img=null,imgId=0,H=null,hKey='';
@@ -312,9 +312,17 @@ function heights(){
     A=blur(ink,PW,PH,w*.6);
   }
   // plate edge: a rounded bevel measured in from the outline
-  let P=M;if(!chrome&&S.bevel>0){const dE=edt(i=>M[i]<.5,PW,PH),bw=S.bevel*sc*1.2;P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=ss(0,bw,dE[i])*Math.min(1,M[i]*1.5)}
+  // a thin sheet: only a narrow rolled edge, not a thick slab
+  let P=M;if(!chrome){const dE=edt(i=>M[i]<.5,PW,PH),bw=Math.max(1.2,S.bevel*sc*.45);P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=ss(0,bw,dE[i])*Math.min(1,M[i]*1.5)}
+  // thin metal stretches around a pressed shape and is never perfectly flat
+  let soft=null,wave=null;
+  if(!chrome){soft=blur(A,PW,PH,16*sc);
+    const g=8,wc=document.createElement('canvas');wc.width=wc.height=g;const wx=wc.getContext('2d');const id=wx.createImageData(g,g);
+    let sd=imgId*7+3;const rn=()=>((sd=sd*16807%2147483647)/2147483647);for(let i=0;i<g*g;i++){const v=rn()*255;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}
+    wx.putImageData(id,0,0);const bc=document.createElement('canvas');bc.width=PW;bc.height=PH;const bx=bc.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(wc,0,0,PW,PH);
+    const wd=bx.getImageData(0,0,PW,PH).data;wave=new Float32Array(N);for(let i=0;i<N;i++)wave[i]=wd[i*4]/255-.5;wave=blur(wave,PW,PH,30*sc)}
   const sign=S.style==='deboss'?-1:1,T=new Float32Array(N);
-  for(let i=0;i<N;i++)T[i]=chrome?A[i]*sign:P[i]*.5+A[i]*sign*Math.min(1,P[i]*3+.0001);
+  for(let i=0;i<N;i++)T[i]=chrome?A[i]*sign:P[i]*.06+(A[i]+soft[i]*.28+wave[i]*.1)*sign*Math.min(1,P[i]*3+.0001);
   // ambient occlusion from local cavity
   const Bv=blur(T,PW,PH,9*sc),Bs=blur(T,PW,PH,3*sc);
   const tex=new Float32Array(N*4);
@@ -532,7 +540,7 @@ $('savePng').addEventListener('click',()=>{if(!H)return;const chrome=S.look==='c
   const pad=Math.round(Math.max(H.PW,H.PH)*.07),c=document.createElement('canvas');c.width=H.PW+pad*2;c.height=H.PH+pad*2;const g=c.getContext('2d');
   if(chrome){if(!S.clear){g.fillStyle=`rgb(${(TONES.find(x=>x.id===S.tone)||TONES[0]).b})`;g.fillRect(0,0,c.width,c.height)}g.drawImage(cv,pad,pad);render()}
   else{if(!S.clear){g.fillStyle='#e9e8e4';g.fillRect(0,0,c.width,c.height);const L=lightDir();
-    g.shadowColor='rgba(40,36,30,.34)';g.shadowBlur=Math.max(H.PW,H.PH)*.03;g.shadowOffsetX=-L[0]*H.PW*.015;g.shadowOffsetY=L[1]*H.PH*.015+H.PH*.01}
+    g.shadowColor='rgba(40,36,30,.28)';g.shadowBlur=Math.max(H.PW,H.PH)*.012;g.shadowOffsetX=-L[0]*H.PW*.004;g.shadowOffsetY=L[1]*H.PH*.004+H.PH*.003}
   g.drawImage(cv,pad,pad)}
   c.toBlob(async b=>{
     if(dl){try{await dl.save({filename:'embossed-plate.png',data:b});toast('Saved embossed-plate.png');return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
