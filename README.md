@@ -29,6 +29,7 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 `metal/index.html` presses a photo into a lit 3D metal plate.
 
 - Aluminium, steel, silver, gold, brass, copper, rose gold or gunmetal, with a brushed, polished or satin finish
+- Photoshop-style effects: plate, chrome, pewter or liquid metal, with a smooth or chisel hard bevel and gloss contours (linear, ring, cone, rounded steps, cove deep)
 - Embossed (raised) or debossed (pressed in), as a smooth relief, a crisp stamp or engraved lines
 - Rounded, square-edge, coin or tag plates, with margin and bevel
 - Drag on the plate to move the light, or set its angle, height and shine
