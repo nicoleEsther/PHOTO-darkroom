@@ -454,16 +454,14 @@ function saveCanvas(cv,name){cv.toBlob(async b=>{
 $('savePat').addEventListener('click',()=>{if(!R)return;const c=document.createElement('canvas');drawChart(c,22,1,true,S.clear);saveCanvas(c,'cross-stitch-chart.png')});
 $('savePrev').addEventListener('click',()=>{if(!R)return;const c=document.createElement('canvas');drawPreview(c,Math.max(8,Math.min(24,Math.floor(2400/R.W))),S.clear);saveCanvas(c,'cross-stitch-preview.png')});
 
-/* sample: a strawberry */
+/* sample: a shaded heart */
 function sample(){
-  const c=document.createElement('canvas');c.width=400;c.height=420;const g=c.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,400,420);
-  const gr=g.createRadialGradient(160,180,20,200,230,190);gr.addColorStop(0,'#ff6b6b');gr.addColorStop(.6,'#d7263d');gr.addColorStop(1,'#8e1b2b');
-  g.fillStyle=gr;g.beginPath();g.moveTo(200,400);g.bezierCurveTo(70,330,40,170,110,120);g.bezierCurveTo(160,90,240,90,290,120);g.bezierCurveTo(360,170,330,330,200,400);g.fill();
-  g.fillStyle='#ffe08a';for(let y=150;y<370;y+=34)for(let x=90;x<320;x+=36){const ox=(y/34|0)%2?18:0;g.beginPath();g.ellipse(x+ox,y,4,7,.3,0,7);g.fill()}
-  g.fillStyle='#3f8f3a';for(let i=0;i<6;i++){const a=Math.PI+i*Math.PI/5;g.beginPath();g.ellipse(200+Math.cos(a)*48,112+Math.sin(a)*22,46,14,a,0,7);g.fill()}
-  g.fillStyle='#2f6b2c';g.fillRect(194,40,12,70);
-  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(140,190,18,40,.5,0,7);g.fill();
+  const c=document.createElement('canvas');c.width=420;c.height=400;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,420,400);
+  const heart=()=>{g.beginPath();g.moveTo(210,372);g.bezierCurveTo(90,290,18,212,30,132);g.bezierCurveTo(42,58,140,34,210,110);g.bezierCurveTo(280,34,378,58,390,132);g.bezierCurveTo(402,212,330,290,210,372);g.closePath()};
+  const gr=g.createRadialGradient(140,120,10,220,210,240);gr.addColorStop(0,'#ff7d8e');gr.addColorStop(.55,'#d6334c');gr.addColorStop(1,'#8b1a2d');
+  heart();g.fillStyle=gr;g.fill();
+  g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(112,128,30,48,-.6,0,7);g.fill();
   return c;
 }
 
