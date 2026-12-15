@@ -1,6 +1,6 @@
 # Photo darkroom
 
-A website so that I can turn my sketches and photos into ASCII art, cross stitch patterns and embossed metal plates.
+A website so that I can turn my sketches and photos into ASCII art, cross stitch patterns and embossed metal plates, and make repeating backgrounds.
 
 Live at https://nicoleesther.github.io/PHOTO-darkroom/
 
@@ -35,6 +35,16 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 - Rounded, square-edge, coin or tag plates, with margin and bevel
 - Save a `.png`, with or without a background
 
+## Pattern darkroom
+
+`pattern/index.html` makes repeating backgrounds.
+
+- Shapes (stars, hearts, dots, sparkles, flowers, moons, diamonds, clovers, plus signs, or your own image), stripes, plaid (gingham, tartan, windowpane) and checks
+- Grid, offset rows or scattered, at any angle for diagonal patterns
+- Spacing, size, rotation, opacity, randomness, and pastel or custom colours with an optional second colour
+- One-tap presets, and output sizes for phone wallpapers, desktops, Instagram posts and stories, or A4 print
+- Save a `.png`, with or without a background
+
 ## Running it
 
-Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/` and the metal page is at `/metal/`.
+Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/`, the metal page is at `/metal/` and the pattern page is at `/pattern/`.

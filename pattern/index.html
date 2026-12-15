@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f0eb">
+<title>Pattern darkroom</title>
+<meta name="claude:search" content="A background and pattern maker. Make star patterns in a straight grid or diagonally, polka dots, hearts, sparkles, flowers and moons, plus stripes, gingham, tartan and windowpane plaid, and checkerboards. Choose spacing, size, rotation, angle, opacity, randomness and pastel or custom colours, use your own image as the repeating shape, and save a PNG sized for a phone wallpaper, desktop, Instagram post or story, or print. Quiet off-white studio look with grey bevelled buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#f3ebcb;--aida:#f3efe6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%}
+button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #8a7a45;outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;background:var(--btn);border:1px solid #9c9b97;border-radius:2px;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3,0 1px 0 rgba(0,0,0,.06);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.b:hover{background:#e6e5e1}.b:active{box-shadow:inset 0 2px 0 #b9b8b3}
+.b[aria-pressed=true]{background:var(--blue);border-color:#c7b77e}
+@media(pointer:coarse){.b{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco canvas{position:absolute;opacity:.55}
+@media(max-width:860px){#deco canvas{opacity:.3}#deco canvas:nth-child(n+3){display:none}}
+nav{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(3vw,16px) 18px}
+.logo{color:inherit;text-decoration:none;font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo:hover{opacity:.7}
+.logo i{font:italic 400 25px/1 "Instrument Serif",serif;letter-spacing:0}
+.box{justify-self:end;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.box b{font-weight:500;letter-spacing:.1em}
+@media(max-width:860px){
+nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.box span{display:none}}
+@media(max-width:380px){.box{display:none}}
+</style>
+<div id="deco" aria-hidden="true"></div>
+<nav>
+  <a class="logo" id="home" href="../" title="Back to home">PATTERN<i>darkroom</i></a>
+  <button class="b" id="snd" aria-pressed="true">Sound on</button>
+  <div class="box"><span>Size:</span> <b id="dims"></b></div>
+</nav>
+<input type="file" id="file" accept="image/*" hidden>
+
+<style>
+main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(12px,4vh,48px) max(3vw,16px) 64px}
+.win{width:min(1120px,100%);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(20px,3.5vw,40px)}
+.win h1{font:400 clamp(30px,4vw,44px)/1.05 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
+.win h1 i{font-style:italic}
+.lede{max-width:64ch;margin:0 auto 22px;text-align:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;grid-template-areas:"view rtop" "view rbot";gap:20px 24px;align-items:start}
+.rtop{grid-area:rtop;display:grid;gap:8px}.rbot{grid-area:rbot;display:grid;gap:20px}.viewer{grid-area:view}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rtop" "view" "rbot";gap:16px}}
+@media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}}
+</style>
+<main>
+  <section class="win">
+    <h1>Backgrounds,<br><i>made to repeat</i></h1>
+    <p class="lede">Make star grids, diagonal patterns, polka dots, plaid and more. Pick the spacing, size and colours, then save it at wallpaper or post size.</p>
+
+    <div class="work">
+<style>
+.drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--blue);border-color:#a8955a}
+.drop pre{margin:0;font:9px/1 "IBM Plex Mono",monospace;color:#8f8d87}
+.drop strong{font:400 22px/1.05 "Instrument Serif",serif;color:#3a3a37}
+.drop small{color:var(--mute);font-size:11px}
+.tc{display:none}
+@media(hover:none) and (pointer:coarse){.dk{display:none!important}.tc{display:block}span.tc{display:inline}}
+@media(max-width:860px){.drop{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:14px;gap:4px 14px}.drop pre{grid-row:1/4}.drop .b{grid-column:2;min-height:44px}}
+.prow{display:flex;gap:6px}
+.paste{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 10px;background:var(--paper);border:1px dashed #9c9b97;color:var(--mute);caret-color:transparent;font-size:11.5px;text-align:center;cursor:text;overflow:hidden;white-space:nowrap}
+.paste:empty::before{content:attr(data-ph)}
+.paste:focus{outline:none;border-style:solid;border-color:#a8955a;background:var(--blue);color:var(--ink)}
+.paste:focus:empty::before{content:attr(data-on)}
+@media(pointer:coarse){.paste{min-height:44px}}
+</style>
+      <div class="rtop">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a photo: drop one here or choose one">
+<pre> *   *   *
+   *   *
+ *   *   *</pre>
+        <strong class="dk">Drop in your own shape</strong><strong class="tc">Add your own shape</strong>
+        <small class="dk">A PNG with a clear background works best</small><small class="tc">From Photos, Camera or Files</small>
+        <span class="b" style="background:var(--btn)"><span class="dk">Choose from folder</span><span class="tc">Choose photo</span></span>
+      </div>
+      <div class="prow">
+        <div class="paste" id="paste" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="Paste a photo here" data-ph="Paste a copied photo here" data-on="Ctrl/Cmd+V, or long-press and Paste"></div>
+        <button class="b" id="pbtn">Paste</button>
+      </div>
+      </div>
+
+
+<style>
+.viewer{display:grid;gap:8px}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:11.5px}
+.sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);display:grid;place-items:center;padding:clamp(14px,4%,36px);min-height:240px}
+.sheet.over{outline:2px dashed #a8955a;outline-offset:-8px}
+#pv{display:block;max-width:100%;max-height:min(72vh,780px);width:auto;height:auto;box-shadow:0 10px 24px -12px rgba(0,0,0,.35);background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.saves .b{min-height:44px}
+.sv{background:var(--blue)!important;border-color:#c7b77e!important}
+.clr{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.clr input{accent-color:#8a7a45;width:15px;height:15px}
+@media(pointer:coarse){.clr{min-height:46px}}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sizes .b{min-height:34px;padding:0 10px;font-size:10.5px}
+.wh{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+.wh input{width:84px;height:36px;padding:0 8px;background:var(--paper);border:1px solid #9c9b97;font:16px "IBM Plex Mono",monospace;color:var(--ink)}
+</style>
+      <div class="viewer">
+        <div class="vbar"><span>Preview</span><span id="dimTxt"></span></div>
+        <div class="sheet" id="sheet"><canvas id="pv" aria-label="Pattern preview"></canvas></div>
+        <div class="cap"><span id="meta">Pick a preset to start, then make it yours</span><span id="capTxt"></span></div>
+        <div class="saves">
+          <button class="b sv" id="savePng">Save .png</button>
+          <button class="b" id="shuffle">Shuffle scatter</button>
+        </div>
+        <label class="clr"><input type="checkbox" id="clear"> Transparent background (shapes only)</label>
+        <div>
+          <p class="sub">Output size</p>
+          <div class="sizes" id="sizes"></div>
+          <div class="wh" style="margin-top:8px"><input type="number" id="ow" min="64" max="6000" aria-label="Width in pixels"> × <input type="number" id="oh" min="64" max="6000" aria-label="Height in pixels"> px</div>
+        </div>
+      </div>
+
+<style>
+.ctl{display:grid;gap:18px}
+.ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
+.row{display:grid;grid-template-columns:82px minmax(0,1fr) 38px;align-items:center;gap:8px}
+input[type=range]{width:100%;height:32px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#a6a5a0;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--btn);border:1px solid #8a8984;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:4px;background:#a6a5a0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--btn);border:1px solid #8a8984}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .b{min-height:32px;padding:0 12px;font-size:10.5px}
+.chips .b svg{width:16px;height:16px;margin-right:6px}
+.sub{margin:12px 0 8px;color:#55534f}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.tog input{accent-color:#8a7a45;width:15px;height:15px}
+.pal{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pal button{width:30px;height:30px;border:1px solid #8a8984;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.pal button[aria-pressed=true]{outline:2px solid #2a2a28;outline-offset:2px}
+.pal label{position:relative;width:30px;height:30px;border:1px dashed #8a8984;display:grid;place-items:center;font-size:15px;cursor:pointer;background:var(--paper)}
+.pal label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.hide{display:none!important}
+@media(pointer:coarse){.chips .b{min-height:42px}.tog label{min-height:46px;font-size:13px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}.pal button,.pal label{width:38px;height:38px}}
+#toast{min-height:20px;text-align:center;margin-top:10px;color:#6b5d2e}
+dialog{border:1px solid var(--edge);background:var(--panel);padding:20px;max-width:min(92vw,900px);max-height:90vh;overflow:auto}
+dialog img{background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;max-width:100%;max-height:68vh;margin:12px auto;border:1px solid var(--edge)}
+dialog::backdrop{background:rgba(242,240,235,.75)}
+</style>
+      <div class="rbot">
+      <div class="ctl">
+        <div>
+          <h2>Presets</h2>
+          <div class="chips" id="presets"></div>
+        </div>
+        <div>
+          <h2>Pattern</h2>
+          <div class="chips" id="types"></div>
+          <div id="shapeBox">
+            <p class="sub">Shape</p>
+            <div class="chips" id="shapes"></div>
+            <p class="sub">Layout</p>
+            <div class="chips" id="layouts"></div>
+          </div>
+          <div id="plaidBox">
+            <p class="sub">Plaid style</p>
+            <div class="chips" id="plaids"></div>
+          </div>
+        </div>
+        <div>
+          <h2>Arrange</h2>
+          <div class="chips" id="dirs"></div>
+          <div class="row" style="margin-top:8px"><label for="angle">Angle</label><input type="range" id="angle" min="-90" max="90" value="0"><input type="number" id="angleV" aria-label="Angle, type a number"></div>
+          <div class="row"><label for="spacing">Spacing</label><input type="range" id="spacing" min="12" max="400" value="70"><input type="number" id="spacingV" aria-label="Spacing, type a number"></div>
+          <div class="row"><label for="size">Size</label><input type="range" id="size" min="4" max="300" value="22"><input type="number" id="sizeV" aria-label="Size, type a number"></div>
+          <div class="row" id="rotRow"><label for="rot">Rotate</label><input type="range" id="rot" min="0" max="360" value="0"><input type="number" id="rotV" aria-label="Rotate, type a number"></div>
+          <div class="row"><label for="opac">Opacity</label><input type="range" id="opac" min="5" max="100" value="100"><input type="number" id="opacV" aria-label="Opacity, type a number"></div>
+          <div class="row" id="jitRow"><label for="jit">Randomness</label><input type="range" id="jit" min="0" max="100" value="0"><input type="number" id="jitV" aria-label="Randomness, type a number"></div>
+          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="two"> Alternate 2nd colour</label><label id="outlineLab"><input type="checkbox" id="outline"> Outline only</label></div>
+        </div>
+        <div>
+          <h2>Colours</h2>
+          <p class="sub" style="margin-top:0">Background</p><div class="pal" id="palBg"></div>
+          <p class="sub">Shapes and lines</p><div class="pal" id="palC1"></div>
+          <p class="sub">Second colour</p><div class="pal" id="palC2"></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div style="text-align:center">Right-click or long-press the image to save it.</div>
+  <img id="dlgImg" alt="Saved image">
+  <form method="dialog" style="text-align:center"><button class="b">Close</button></form>
+</dialog>
+
+<script>
+{if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:'){const h=document.getElementById('home');if(h)h.href='https://claude.ai/artifact/8FxA1veTiMxwAHhzaawywR'}}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TYPES=[{id:'shapes',name:'Shapes'},{id:'stripes',name:'Stripes'},{id:'plaid',name:'Plaid'},{id:'checks',name:'Checks'}];
+const SHAPES=[
+  {id:'star',name:'Star'},{id:'heart',name:'Heart'},{id:'circle',name:'Dot'},{id:'sparkle',name:'Sparkle'},
+  {id:'flower',name:'Flower'},{id:'moon',name:'Moon'},{id:'diamond',name:'Diamond'},{id:'clover',name:'Clover'},
+  {id:'plus',name:'Plus'},{id:'image',name:'Your image'}];
+const LAYOUTS=[{id:'grid',name:'Grid'},{id:'brick',name:'Offset rows'},{id:'scatter',name:'Scattered'}];
+const PLAIDS=[{id:'gingham',name:'Gingham'},{id:'tartan',name:'Tartan'},{id:'window',name:'Windowpane'}];
+const DIRS=[{id:0,name:'Straight'},{id:45,name:'Diagonal ↘'},{id:-45,name:'Diagonal ↗'}];
+const SIZES=[{id:'phone',name:'Phone',w:1179,h:2556},{id:'desk',name:'Desktop',w:2560,h:1440},{id:'square',name:'Square post',w:1080,h:1080},{id:'portrait',name:'Portrait post',w:1080,h:1350},{id:'story',name:'Story',w:1080,h:1920},{id:'a4',name:'A4 print',w:2480,h:3508}];
+const PAL=['#ffffff','#f6e8ec','#fbe3ea','#f3b9c6','#e57d97','#dfe9f3','#cfe3f3','#9fbfe0','#f6f2d6','#f6d37a','#e3f0e3','#a8d5b0','#e8e6f3','#c3b6e3','#b2b2b2','#6b6b6b','#2d2a40','#1f1f1f'];
+const PRESETS=[
+  {id:'stargrid',name:'Star grid',v:{type:'shapes',shape:'star',layout:'grid',angle:0,spacing:84,size:15,rot:0,opac:100,jit:0,two:false,outline:false,bg:'#f6e8ec',c1:'#b2b2b2',c2:'#ffffff'}},
+  {id:'diagstar',name:'Diagonal stars',v:{type:'shapes',shape:'star',layout:'grid',angle:45,spacing:96,size:18,rot:0,opac:100,jit:0,two:true,outline:false,bg:'#dfe9f3',c1:'#ffffff',c2:'#9fbfe0'}},
+  {id:'polka',name:'Polka dots',v:{type:'shapes',shape:'circle',layout:'brick',angle:0,spacing:86,size:17,rot:0,opac:100,jit:0,two:false,outline:false,bg:'#f6f2d6',c1:'#f3b9c6',c2:'#ffffff'}},
+  {id:'hearts',name:'Hearts',v:{type:'shapes',shape:'heart',layout:'brick',angle:0,spacing:100,size:20,rot:0,opac:100,jit:0,two:true,outline:false,bg:'#fbe3ea',c1:'#e57d97',c2:'#ffffff'}},
+  {id:'sparkles',name:'Sparkle scatter',v:{type:'shapes',shape:'sparkle',layout:'scatter',angle:0,spacing:90,size:20,rot:0,opac:100,jit:70,two:true,outline:false,bg:'#2d2a40',c1:'#f6f2d6',c2:'#c3b6e3'}},
+  {id:'flowers',name:'Flowers',v:{type:'shapes',shape:'flower',layout:'brick',angle:0,spacing:110,size:26,rot:0,opac:100,jit:30,two:false,outline:false,bg:'#e3f0e3',c1:'#ffffff',c2:'#f6d37a'}},
+  {id:'gingham',name:'Gingham',v:{type:'plaid',plaid:'gingham',angle:0,spacing:80,size:40,opac:100,bg:'#ffffff',c1:'#f3b9c6',c2:'#ffffff'}},
+  {id:'tartan',name:'Tartan',v:{type:'plaid',plaid:'tartan',angle:0,spacing:160,size:56,opac:100,bg:'#f6f2d6',c1:'#b23a48',c2:'#26415c'}},
+  {id:'candy',name:'Candy stripes',v:{type:'stripes',angle:45,spacing:64,size:30,opac:100,two:false,bg:'#ffffff',c1:'#f3b9c6',c2:'#cfe3f3'}},
+  {id:'checker',name:'Checkerboard',v:{type:'checks',angle:0,spacing:90,opac:100,two:false,bg:'#ffffff',c1:'#cfe3f3',c2:'#f6e8ec'}}];
+const DEF={...PRESETS[0].v,plaid:'gingham',sizeId:'phone',w:1179,h:2556,clear:false,seed:1};
+const S={...DEF};
+try{const sv=JSON.parse(localStorage.getItem('patternDarkroom')||'null');if(sv)Object.assign(S,sv)}catch(e){}
+const save=()=>{try{localStorage.setItem('patternDarkroom',JSON.stringify(S))}catch(e){}};
+const pv=$('pv'),sheet=$('sheet');
+let shapeImg=null;
+if(S.shape==='image')S.shape='star';
+
+/* ---------- shapes, drawn at radius 1 ---------- */
+function path(g,id){
+  g.beginPath();
+  switch(id){
+    case'star':for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?.45:1;g.lineTo(Math.cos(a)*q,Math.sin(a)*q+.08)}g.closePath();break;
+    case'heart':g.moveTo(0,.92);g.bezierCurveTo(-1.25,.05,-.92,-1.05,0,-.42);g.bezierCurveTo(.92,-1.05,1.25,.05,0,.92);g.closePath();break;
+    case'sparkle':g.moveTo(0,-1);g.quadraticCurveTo(.13,-.13,1,0);g.quadraticCurveTo(.13,.13,0,1);g.quadraticCurveTo(-.13,.13,-1,0);g.quadraticCurveTo(-.13,-.13,0,-1);g.closePath();break;
+    case'flower':for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,x=Math.cos(a)*.6,y=Math.sin(a)*.6;g.moveTo(x+.4,y);g.arc(x,y,.4,0,Math.PI*2)}break;
+    case'moon':g.arc(0,0,1,0,Math.PI*2);g.moveTo(.42+.85,-.22);g.arc(.42,-.22,.85,0,Math.PI*2,true);break;
+    case'diamond':g.moveTo(0,-1);g.lineTo(.66,0);g.lineTo(0,1);g.lineTo(-.66,0);g.closePath();break;
+    case'clover':for(const[x,y]of[[.42,0],[-.42,0],[0,.42],[0,-.42]]){g.moveTo(x+.44,y);g.arc(x,y,.44,0,Math.PI*2)}break;
+    case'plus':g.rect(-.28,-1,.56,2);g.rect(-1,-.28,2,.56);break;
+    default:g.arc(0,0,1,0,Math.PI*2);
+  }
+}
+const mixW=(h,t)=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return'#'+c.map(v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0')).join('')};
+function hash(i,j,s){let h=(i*374761393+j*668265263+s*2147483647)|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+
+/* ---------- pattern renderer (all sizes in px at 1080 wide, scaled to the output) ---------- */
+function draw(g,W,H){
+  const k=Math.min(W,H)/1080,sp=Math.max(4,S.spacing*k),sz=Math.max(1,(S.size??20)*k),cx=W/2,cy=H/2,R=Math.hypot(W,H)/2+sp*2;
+  const an=(S.angle||0)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an);
+  g.clearRect(0,0,W,H);
+  if(!S.clear){g.fillStyle=S.bg;g.fillRect(0,0,W,H)}
+  g.globalAlpha=S.opac/100;
+  if(S.type==='shapes'){
+    const n=Math.ceil(R/sp)+1,jit=S.jit/100,scat=S.layout==='scatter',lw=.16;
+    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
+      const r1=hash(i,j,S.seed),r2=hash(j,i,S.seed+7),r3=hash(i+31,j-17,S.seed+3),r4=hash(i-5,j+11,S.seed+9);
+      let x=i*sp+(S.layout==='brick'&&(j&1)?sp/2:0),y=j*sp;
+      const pj=scat?.5:jit*.45;x+=(r1-.5)*2*pj*sp;y+=(r2-.5)*2*pj*sp;
+      const X=cx+x*ca-y*sa,Y=cy+x*sa+y*ca;
+      const s=sz*(1+(r3-.5)*jit*.9);if(X<-s*1.5||Y<-s*1.5||X>W+s*1.5||Y>H+s*1.5)continue;
+      const col=S.two?(scat?(r4<.5?S.c1:S.c2):((i+j)&1?S.c2:S.c1)):S.c1;
+      g.save();g.translate(X,Y);g.rotate(((S.rot||0)+(r4-.5)*jit*120)*Math.PI/180);
+      if(S.shape==='image'&&shapeImg){const iw=shapeImg.naturalWidth||shapeImg.width,ih=shapeImg.naturalHeight||shapeImg.height,f=2*s/Math.max(iw,ih);g.drawImage(shapeImg,-iw*f/2,-ih*f/2,iw*f,ih*f)}
+      else{g.scale(s,s);path(g,S.shape==='image'?'star':S.shape);
+        if(S.outline){g.lineWidth=lw;g.lineJoin='round';g.strokeStyle=col;g.stroke()}
+        else{g.fillStyle=col;g.fill(S.shape==='moon'?'evenodd':'nonzero');
+          if(S.shape==='flower'){g.beginPath();g.arc(0,0,.3,0,Math.PI*2);g.fillStyle=col===S.c2?S.c1:S.c2;g.fill()}}}
+      g.restore()}
+  }else{
+    g.save();g.translate(cx,cy);g.rotate(an);
+    if(S.type==='stripes'){
+      let c=0;for(let x=-R-((R)%sp);x<R;x+=sp,c++){g.fillStyle=S.two&&(c&1)?S.c2:S.c1;g.fillRect(x,-R,Math.min(sz,sp),2*R)}
+    }else if(S.type==='checks'){
+      const n=Math.ceil(R/sp)+1;
+      for(let j=-n;j<n;j++)for(let i=-n;i<n;i++)if((i+j)&1){g.fillStyle=S.two&&(i&1)?S.c2:S.c1;g.fillRect(i*sp,j*sp,sp,sp)}
+    }else{
+      const n=Math.ceil(R/sp)+1,bands=[];
+      if(S.plaid==='gingham')bands.push([0,sz,S.c1,.55]);
+      else if(S.plaid==='tartan')bands.push([0,sz,S.c1,.62],[sp*.5-sz*.2,sz*.4,S.c2,.7],[sp*.5+sz*.35,Math.max(1,sz*.07),'#ffffff',.75],[sz*.5-Math.max(1,sz*.05),Math.max(1,sz*.1),S.c2,.8]);
+      else bands.push([0,Math.max(1.2*k,sz*.08),S.c1,1],[sp*.5,Math.max(1*k,sz*.04),S.c2,.9]);
+      for(const[o,w,c,a]of bands){g.fillStyle=c;g.globalAlpha=a*S.opac/100;
+        for(let i=-n;i<n;i++){g.fillRect(i*sp+o,-R,w,2*R)}
+        for(let i=-n;i<n;i++){g.fillRect(-R,i*sp+o,2*R,w)}}
+      if(S.plaid==='tartan'){g.globalAlpha=.06;g.strokeStyle='#000';g.lineWidth=Math.max(1,k);g.beginPath();for(let x=-2*R;x<2*R;x+=4*k){g.moveTo(x,-R);g.lineTo(x+2*R,R)}g.stroke()}
+    }
+    g.restore();
+  }
+  g.globalAlpha=1;
+}
+
+/* ---------- preview ---------- */
+function render(){
+  const W=S.w,H=S.h,box=sheet.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  const maxW=Math.max(200,box.width-40)*dpr,maxH=Math.min(innerHeight*.72,780)*dpr;
+  const s=Math.min(1,maxW/W,maxH/H);
+  pv.width=Math.round(W*s);pv.height=Math.round(H*s);pv.style.width=(pv.width/dpr)+'px';
+  const g=pv.getContext('2d');g.setTransform(s,0,0,s,0,0);draw(g,W,H);
+  $('dimTxt').textContent=`${W} × ${H} px`;$('dims').textContent=`${W}×${H}`;
+  $('capTxt').textContent=`${(TYPES.find(t=>t.id===S.type)||{}).name}${S.type==='shapes'?' · '+(SHAPES.find(t=>t.id===S.shape)||{}).name.toLowerCase():''}${S.type==='plaid'?' · '+(PLAIDS.find(t=>t.id===S.plaid)||{}).name.toLowerCase():''}`;
+}
+let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAnimationFrame(render)});ro.observe(sheet);
+
+/* ---------- controls ---------- */
+const ICON={star:'M9 1.5l2.2 4.8 5.2.6-3.9 3.5 1.1 5.1L9 12.8l-4.6 2.7 1.1-5.1L1.6 6.9l5.2-.6z',heart:'M9 15.5C2 10.8 1.6 6.6 3.4 4.6 5.3 2.6 8 3.6 9 5.6c1-2 3.7-3 5.6-1 1.8 2 1.4 6.2-5.6 10.9z',circle:'M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z',sparkle:'M9 1c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z',
+  flower:'M9 2a3 3 0 0 1 2.8 4.1A3 3 0 1 1 11.3 12 3 3 0 1 1 6.7 12a3 3 0 1 1-.5-5.9A3 3 0 0 1 9 2z',moon:'M11.5 2.2A7 7 0 1 0 15.8 12 5.6 5.6 0 0 1 11.5 2.2z',diamond:'M9 1.5l5 7.5-5 7.5-5-7.5z',clover:'M9 2.2a3 3 0 0 1 2.4 4.6A3 3 0 1 1 11 11.4 3 3 0 1 1 7 11.4a3 3 0 1 1-.4-4.6A3 3 0 0 1 9 2.2z',plus:'M7 2h4v5h5v4h-5v5H7v-5H2V7h5z',image:'M2 3h14v12H2zM4 13l3.5-4 2.5 3 2-2 2 3z'};
+const chip=(o,key,icon)=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${String(S[key])===String(o.id)}">${icon&&ICON[o.id]?`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${ICON[o.id]}" fill="currentColor" fill-rule="evenodd"/></svg>`:''}${o.name}</button>`;
+const ROWS={types:[TYPES,'type'],shapes:[SHAPES,'shape',1],layouts:[LAYOUTS,'layout'],plaids:[PLAIDS,'plaid'],dirs:[DIRS,'angle'],sizes:[SIZES,'sizeId']};
+const NUMS=['angle','spacing','size','rot','opac','jit'];
+function palette(el,key){
+  $(el).innerHTML=PAL.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${S[key].toLowerCase()===c}"></button>`).join('')
+    +`<label title="Pick any colour" style="background:${PAL.includes(S[key].toLowerCase())?'var(--paper)':S[key]}">+<input type="color" value="${S[key]}" aria-label="Pick any colour"></label>`;
+}
+function sync(){
+  for(const id in ROWS){const[l,k,ic]=ROWS[id];$(id).innerHTML=l.map(o=>chip(o,k,ic)).join('')}
+  $('presets').innerHTML=PRESETS.map(p=>`<button type="button" class="b" data-p="${p.id}">${p.name}</button>`).join('');
+  for(const k of NUMS){$(k).value=S[k]??0;$(k+'V').value=S[k]??0}
+  for(const k of['two','outline','clear'])$(k).checked=!!S[k];
+  palette('palBg','bg');palette('palC1','c1');palette('palC2','c2');
+  $('ow').value=S.w;$('oh').value=S.h;
+  const sh=S.type==='shapes';
+  $('shapeBox').classList.toggle('hide',!sh);$('plaidBox').classList.toggle('hide',S.type!=='plaid');
+  $('rotRow').classList.toggle('hide',!sh);$('jitRow').classList.toggle('hide',!sh);$('outlineLab').classList.toggle('hide',!sh);
+  $('shuffle').classList.toggle('hide',!(sh&&(S.layout==='scatter'||S.jit>0)));
+  $('size').disabled=S.type==='checks';
+}
+for(const id in ROWS){const[l,k]=ROWS[id];$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const v=b.dataset.v;S[k]=k==='angle'?+v:v;
+  if(k==='sizeId'){const z=SIZES.find(x=>x.id===v);S.w=z.w;S.h=z.h}
+  if(k==='shape'&&v==='image'&&!shapeImg){$('file').click()}
+  sync();save();queue()})}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS.find(x=>x.id===b.dataset.p);Object.assign(S,p.v);$('meta').textContent=`${p.name} preset`;sync();save();queue()});
+for(const k of NUMS)$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];if(k==='angle')sync();save();queue()});
+for(const k of['two','outline'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();queue()});
+$('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();queue()});
+for(const[el,key]of[['palBg','bg'],['palC1','c1'],['palC2','c2']]){
+  $(el).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.c;palette(el,key);save();queue()});
+  $(el).addEventListener('input',e=>{if(e.target.type!=='color')return;S[key]=e.target.value;e.target.parentNode.style.background=S[key];
+    $(el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));save();queue()});
+  $(el).addEventListener('change',e=>{if(e.target.type==='color')palette(el,key)});
+}
+const setWH=()=>{const w=Math.max(64,Math.min(6000,Math.round(+$('ow').value||S.w))),h=Math.max(64,Math.min(6000,Math.round(+$('oh').value||S.h)));S.w=w;S.h=h;S.sizeId='custom';sync();save();queue()};
+$('ow').addEventListener('change',setWH);$('oh').addEventListener('change',setWH);
+$('shuffle').addEventListener('click',()=>{S.seed=(S.seed||1)+1;save();queue()});
+
+let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3200)}
+
+/* ---------- your own image as the repeating shape ---------- */
+function loadSrc(src,name){const i=new Image();i.onload=()=>{shapeImg=i;S.type='shapes';S.shape='image';$('meta').textContent=`Repeating ${name}`;sync();queue();toast('Your image is now the repeating shape. A PNG with a transparent background works best.')};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
+function load(file){if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');loadSrc(URL.createObjectURL(file),file.name||'pasted image')}
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+const hi=on=>{drop.classList.toggle('over',on);sheet.classList.toggle('over',on)};
+document.addEventListener('dragover',e=>{e.preventDefault();hi(true)});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)hi(false)});
+document.addEventListener('drop',e=>{e.preventDefault();hi(false);const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+const pbox=$('paste');
+document.addEventListener('paste',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const cd=e.clipboardData,inBox=!!e.target.closest?.('#paste');
+  const it=[...(cd?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  const f=it?it.getAsFile():cd?.files?.[0];
+  if(f){e.preventDefault();load(f);pbox.textContent='';pbox.blur();return}
+  if(inBox){e.preventDefault();const m=(cd?.getData('text/html')||'').match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
+    if(m){loadSrc(m[1],'pasted image');pbox.blur()}else toast('There\'s no image on the clipboard.')}
+});
+pbox.addEventListener('input',()=>{pbox.textContent=''});
+pbox.addEventListener('drop',e=>e.preventDefault());
+$('pbtn').addEventListener('click',async()=>{
+  try{const items=await navigator.clipboard.read();
+    for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);load(new File([b],'pasted image',{type:ty}));return}}
+    toast('There\'s no image on the clipboard.')}
+  catch(e){pbox.focus();toast('Press Ctrl/Cmd+V, or long-press the box and tap Paste.')}
+});
+
+/* ---------- saving at full size ---------- */
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
+$('savePng').addEventListener('click',()=>{
+  const c=document.createElement('canvas');c.width=S.w;c.height=S.h;draw(c.getContext('2d'),S.w,S.h);
+  c.toBlob(async b=>{
+    if(!b)return toast('That size is too big for this browser. Try a smaller one.');
+    const name=`pattern-${S.w}x${S.h}.png`;
+    if(dl){try{await dl.save({filename:name,data:b});toast('Saved '+name);return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
+    $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
+
+sync();render();
+}
+</script>
+
+<style>
+/* roomier layout, bigger controls, typed numbers */
+.win{width:min(1440px,100%)}
+main{padding-left:max(2vw,12px);padding-right:max(2vw,12px)}
+.work{grid-template-columns:minmax(0,1fr) 360px;column-gap:28px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+body{font-size:14px}
+.b{min-height:44px;padding:0 20px;font-size:12px}
+.chips .b{min-height:42px;padding:0 14px;font-size:11.5px}
+.tog label,.clr{min-height:46px;font-size:13.5px}
+.tog input,.clr input{width:18px;height:18px}
+.mid .b,.saves .b{min-height:54px;font-size:13px}
+.drop .b{min-height:46px}
+.paste{min-height:46px}
+.row{grid-template-columns:96px minmax(0,1fr) 86px;gap:10px;min-height:46px}
+.row input[type=number]{width:100%;height:38px;padding:0 8px 0 10px;text-align:left;background:var(--paper);border:1px solid #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);font:16px "IBM Plex Mono",monospace;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-inner-spin-button{opacity:.6;margin-left:10px;height:26px}
+.row input[type=number]:disabled{opacity:.5}
+nav{grid-template-columns:1fr auto auto!important}
+#snd{min-height:36px;padding:0 12px;font-size:10.5px}
+</style>
+<script>
+{
+/* type an exact number next to each slider */
+for(const n of document.querySelectorAll('.row input[type=number]')){
+  const r=document.getElementById(n.id.slice(0,-1));if(!r)continue;
+  n.min=r.min;n.max=r.max;n.step=r.step||1;n.value=r.value;n.disabled=r.disabled;
+  n.addEventListener('change',()=>{let v=Math.round(+n.value);if(!isFinite(v))v=+r.value;v=Math.max(+r.min,Math.min(+r.max,v));n.value=v;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()});
+  new MutationObserver(()=>{n.disabled=r.disabled}).observe(r,{attributes:true,attributeFilter:['disabled']});
+}
+/* soft, creamy click sounds */
+let on=true;try{on=localStorage.getItem('darkroomSound')!=='off'}catch(e){}
+const btn=document.getElementById('snd');
+const show=()=>{if(btn){btn.textContent=on?'Sound on':'Sound off';btn.setAttribute('aria-pressed',on)}};show();
+let ac=null,last=0;
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function noise(a,dur){const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=a.createBufferSource();s.buffer=b;return s}
+/* creamy mechanical keyboard: soft click, deep thock, gentle release */
+function burst(a,t,dur,type,freq,q,gain,dest){const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f).connect(g).connect(dest);n.start(t);n.stop(t+dur+.01)}
+function tone(a,t,f0,f1,dur,gain,dest){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.01)}
+function key(kind){
+  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime+.001,j=.94+Math.random()*.12;
+  // creamy, thocky board: everything rounded off above ~2.4kHz
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=.5;
+  const out=a.createGain();out.gain.value=1;out.connect(lp).connect(a.destination);
+  if(kind==='down'){
+    burst(a,t,.009,'bandpass',1700*j,.9,.16,out);          // soft top click
+    burst(a,t+.008,.045,'bandpass',780*j,1.1,.34,out);     // creamy bottom-out
+    tone(a,t+.008,190*j,105*j,.075,.22,out);               // deep thock body
+  }else if(kind==='up'){
+    burst(a,t,.014,'bandpass',1200*j,1,.09,out);
+    tone(a,t,260*j,170*j,.035,.06,out);
+  }else{
+    burst(a,t,.007,'bandpass',1900*j,1,.07,out);           // slider tick
+  }
+}
+function thock(soft){key(soft?'tick':'down')}
+const hit='button,.b,.tog label,.clr,summary,.sw,.drop,[role=tab]';
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit)){thock(false);held=1}},true);
+let held=null;
+document.addEventListener('pointerup',e=>{if(held){key('up');held=null}},true);
+document.addEventListener('pointercancel',()=>{held=null},true);
+document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))key('up')},true);
+document.addEventListener('input',e=>{if(e.target.type!=='range')return;const now=performance.now();if(now-last<45)return;last=now;thock(true)},true);
+if(btn)btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('darkroomSound',on?'on':'off')}catch(e){}show();if(on)thock(false)});
+}
+</script>
+</body>
+</html>

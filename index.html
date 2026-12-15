@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Darkroom</title>
-<meta name="claude:search" content="Home page for Darkroom, three free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, Stitch darkroom turns it into a counted cross stitch chart, and Metal darkroom presses it into an embossed metal plate. Three large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
+<meta name="claude:search" content="Home page for Darkroom, four free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, Stitch darkroom turns it into a counted cross stitch chart, Metal darkroom presses it into an embossed metal plate, and Pattern darkroom makes repeating backgrounds like star grids, polka dots and plaid. Four large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,7 @@ nav{position:relative;z-index:2;display:flex;justify-content:space-between;align
 <div id="deco" aria-hidden="true"></div>
 <nav>
   <div class="logo">PHOTO<i>darkroom</i></div>
-  <div class="box">3 tools · free · no sign-up</div>
+  <div class="box">4 tools · free · no sign-up</div>
 </nav>
 
 <style>
@@ -39,15 +39,15 @@ main{position:relative;z-index:1;padding:clamp(16px,6vh,72px) max(3vw,16px) 64px
 h1{font:400 clamp(38px,6vw,64px)/1.02 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
 h1 i{font-style:italic}
 .lede{max-width:52ch;margin:0 auto clamp(28px,5vh,48px);text-align:center;font-size:14px}
-.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
-@media(max-width:1000px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
+@media(max-width:1240px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.pick{grid-template-columns:minmax(0,1fr)}}
 .card{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:clamp(16px,2.4vw,26px);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 1px 0 #fff inset,0 26px 46px -24px rgba(0,0,0,.42)}
 .shot{aspect-ratio:4/3;background:var(--paper);border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);display:grid;place-items:center;overflow:hidden}
 .shot pre{margin:0;font-family:"IBM Plex Mono",monospace;line-height:1;white-space:pre;color:#2a2a28}
 .shot canvas{display:block;width:100%;height:100%}
-.card h2{font:400 clamp(28px,3.4vw,38px)/1.05 "Instrument Serif",serif;margin:0 0 6px;color:#3a3a37}
+.card h2{font:400 clamp(26px,2.5vw,36px)/1.05 "Instrument Serif",serif;margin:0 0 6px;color:#3a3a37}
 .card h2 i{font-style:italic}
 .card p{margin:0;max-width:44ch}
 .card ul{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
@@ -56,8 +56,8 @@ h1 i{font-style:italic}
 footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
 </style>
 <main>
-  <h1>Photos, developed<br><i>in text, thread or metal</i></h1>
-  <p class="lede">Pick a darkroom. Drop in a photo and turn it into ASCII art you can copy, a cross stitch chart you can sew, or a plate pressed into metal.</p>
+  <h1>Photos, developed<br><i>in text, thread, metal and pattern</i></h1>
+  <p class="lede">Pick a darkroom. Turn a photo into ASCII art, a cross stitch chart or an embossed plate, or make a repeating background from scratch.</p>
 
   <div class="pick">
     <a class="card" id="toAscii" href="ascii/">
@@ -82,10 +82,19 @@ footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
       <div class="shot"><canvas id="artM" aria-label="Embossed metal preview"></canvas></div>
       <div>
         <h2>Metal <i>darkroom</i></h2>
-        <p>Press a picture into a metal plate, raised or stamped in, and drag to move the light across it.</p>
+        <p>Press a picture into metal or card, raised or stamped in, then tilt it into the light.</p>
         <ul><li>Aluminium, brass, gold</li><li>Brushed or polished</li><li>Coins and tags</li></ul>
       </div>
       <span class="go">Open metal →</span>
+    </a>
+    <a class="card" id="toPattern" href="pattern/">
+      <div class="shot"><canvas id="artP" aria-label="Star pattern preview"></canvas></div>
+      <div>
+        <h2>Pattern <i>darkroom</i></h2>
+        <p>Make repeating backgrounds: star grids, diagonal patterns, polka dots, gingham and more.</p>
+        <ul><li>Shapes, stripes, plaid</li><li>Any spacing and colour</li><li>Wallpaper sizes</li></ul>
+      </div>
+      <span class="go">Open pattern →</span>
     </a>
   </div>
   <footer>Everything runs in your browser. Your photos never leave your device.</footer>
@@ -99,6 +108,7 @@ if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:
   $('toAscii').href='https://claude.ai/artifact/1FV6ny1TGXYhMauifLnK4m';
   $('toStitch').href='https://claude.ai/artifact/CmGn8pCp3PEJXmTTWGQWJ2';
   $('toMetal').href='https://claude.ai/artifact/VbUpZgH8RGffisQ2qCBqDn';
+  $('toPattern').href='https://claude.ai/artifact/5MLAMBa9ky8vTiYCrVMM76';
 }
 function scene(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c}
 const ball=(g,x,y,r,a,b)=>{const gr=g.createRadialGradient(x-r*.4,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -169,8 +179,16 @@ function drawM(){
   g.shadowColor='transparent';star();g.fillStyle=metal();g.fill();
   g.restore();
 }
-let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS();drawM()})});
-ro.observe($('shotA'));ro.observe($('artS'));ro.observe($('artM'));
+/* Pattern card: pastel star grid like a wallpaper */
+function drawP(){
+  const cv=$('artP'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(!W||!H)return;cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='#f6e8ec';g.fillRect(0,0,W,H);const sp=W/9,s=sp*.2;
+  for(let j=-1;j*sp<H+sp;j++)for(let i=-1;i*sp<W+sp;i++){const x=i*sp+(j&1?sp/2:0),y=j*sp;g.save();g.translate(x,y);g.scale(s,s);g.beginPath();
+    for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?.45:1;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath();g.fillStyle=(i+j)&1?'#cfe3f3':'#b2b2b2';g.fill();g.restore()}
+}
+let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS();drawM();drawP()})});
+ro.observe($('shotA'));ro.observe($('artS'));ro.observe($('artM'));ro.observe($('artP'));
 document.fonts?.ready.then(fitA);
 
 /* faint background pieces: one in text, one in thread */
