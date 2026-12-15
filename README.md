@@ -26,13 +26,12 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 
 ## Metal darkroom
 
-`metal/index.html` presses a photo into a lit 3D metal plate.
+`metal/index.html` presses a picture into a 3D embossed plate, rendered live with WebGL2.
 
-- Aluminium, steel, silver, gold, brass, copper, rose gold or gunmetal, with a brushed, polished or satin finish
-- Photoshop-style effects: plate, chrome, pewter or liquid metal, with a smooth or chisel hard bevel and gloss contours (linear, ring, cone, rounded steps, cove deep)
-- Embossed (raised) or debossed (pressed in), as a smooth relief, a crisp stamp or engraved lines
+- Metals (aluminium, steel, silver, gold, brass, copper, rose gold, gunmetal) with brushed, satin, polished or mirror chrome finishes, or card stocks (white, cream, blush, kraft, black)
+- Embossed (raised) or debossed (pressed in); crisp die-cut shapes with rounded shoulders, or a soft photo relief
+- Soft self-shadows and real-time lighting; move over the card to tilt it into the light, or turn on Gyro on a phone
 - Rounded, square-edge, coin or tag plates, with margin and bevel
-- Drag on the plate to move the light, or set its angle, height and shine
 - Save a `.png`, with or without a background
 
 ## Running it

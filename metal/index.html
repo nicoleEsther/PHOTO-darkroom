@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Metal darkroom</title>
-<meta name="claude:search" content="A photo to embossed metal plate maker. Drag, choose or paste an image and it is pressed into a lit 3D plate of aluminium, steel, silver, gold, brass, copper, rose gold or gunmetal, raised or stamped in. Photoshop-style effects: plate, chrome, pewter and liquid metal, smooth or chisel hard bevels, and gloss contours like ring, cone, rounded steps and cove. Brushed, polished or satin finishes, relief, stamp or engraved lines, and rounded, square, coin or tag plates. Drag on the plate to move the light, then save a PNG with or without a background.">
+<meta name="claude:search" content="A photo to embossed plate maker. Drag, choose or paste an image and it is pressed into a 3D plate of aluminium, steel, silver, gold, brass, copper, rose gold, gunmetal or white, cream, blush, kraft or black card stock, raised or debossed, with crisp die-cut shapes or a soft photo relief, rounded shoulders and soft shadows, rendered live with WebGL2. Move the mouse over the card or turn on Gyro to tilt it into the light, then save a PNG with or without a background.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +63,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 <main>
   <section class="win">
     <h1>Photos, pressed<br><i>into metal</i></h1>
-    <p class="lede">Turn a picture into an embossed metal plate. Pick the metal and finish, raise it or stamp it in, then drag on the plate to move the light across it.</p>
+    <p class="lede">Turn a picture into an embossed plate of metal or card. Raise it or press it in, then move over the card to tilt it into the light.</p>
 
     <div class="work">
 <style>
@@ -102,10 +102,11 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 <style>
 .viewer{display:grid;gap:8px}
 .vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:11.5px}
-.sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);line-height:0;overflow:hidden}
-#plate{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
-#plate.drag{cursor:grabbing}
+.vbar .b{min-height:34px;padding:0 12px;font-size:10.5px}
+.sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);overflow:hidden;display:grid;place-items:center;padding:clamp(18px,5%,48px);perspective:1400px;touch-action:none;min-height:240px}
 .sheet.over{outline:2px dashed #5b6a77;outline-offset:-8px}
+#plate{display:block;max-width:100%;max-height:min(70vh,760px);width:auto;height:auto;filter:drop-shadow(0 16px 18px rgba(40,36,30,.30)) drop-shadow(0 3px 4px rgba(40,36,30,.22));will-change:transform}
+.nogl{padding:24px;text-align:center;color:var(--mute)}
 .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
 .saves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .saves .b{min-height:44px}
@@ -115,8 +116,8 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
 @media(pointer:coarse){.clr{min-height:46px}}
 </style>
       <div class="viewer">
-        <div class="vbar"><span>Drag on the plate to move the light</span><span id="lightTxt"></span></div>
-        <div class="sheet" id="sheet"><canvas id="plate" aria-label="Embossed metal plate preview"></canvas></div>
+        <div class="vbar"><span id="hint">Move over the card to tilt it into the light</span><button class="b" id="gyro" aria-pressed="false">Gyro</button></div>
+        <div class="sheet" id="sheet"><canvas id="plate" aria-label="Embossed plate preview"></canvas></div>
         <div class="cap"><span id="meta">Sample image, upload your own to replace it</span><span id="size"></span></div>
         <div class="saves">
           <button class="b sv" id="savePng">Save .png</button>
@@ -138,8 +139,8 @@ input[type=range]:disabled{opacity:.4}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips .b{min-height:32px;padding:0 12px;font-size:10.5px}
 .chips .b i{display:inline-block;width:13px;height:13px;margin-right:7px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-2px}
+.chips .b:disabled{opacity:.45;cursor:default}
 .sub{margin:12px 0 8px;color:#55534f}
-.chips .b svg.cv{width:18px;height:18px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;background:#fff;border:1px solid #9c9b97}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
 .tog input{accent-color:#5b6a77;width:15px;height:15px}
@@ -152,41 +153,35 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
       <div class="rbot">
       <div class="ctl">
         <div>
-          <h2>Effect</h2>
-          <div class="chips" id="effects"></div>
-          <p class="sub">Bevel</p>
-          <div class="chips" id="techs"></div>
-          <p class="sub">Gloss contour</p>
-          <div class="chips" id="contours"></div>
-        </div>
-        <div>
-          <h2>Metal</h2>
+          <h2>Material</h2>
           <div class="chips" id="metals"></div>
-          <p class="sub">Finish</p>
+          <p class="sub">Card stock</p>
+          <div class="chips" id="cards"></div>
+          <p class="sub">Metal finish</p>
           <div class="chips" id="finishes"></div>
         </div>
         <div>
           <h2>Press</h2>
           <div class="chips" id="styles"></div>
-          <p class="sub">Shape of the press</p>
+          <p class="sub">Read the picture as</p>
           <div class="chips" id="modes"></div>
-          <div class="row" style="margin-top:8px"><label for="depth">Depth</label><input type="range" id="depth" min="1" max="100" value="45"><input type="number" id="depthV" aria-label="Depth, type a number"></div>
-          <div class="row"><label for="soft">Softness</label><input type="range" id="soft" min="0" max="20" value="4"><input type="number" id="softV" aria-label="Softness, type a number"></div>
+          <div class="row" style="margin-top:8px"><label for="depth">Depth</label><input type="range" id="depth" min="1" max="100" value="50"><input type="number" id="depthV" aria-label="Depth, type a number"></div>
+          <div class="row"><label for="round">Roundness</label><input type="range" id="round" min="1" max="40" value="10"><input type="number" id="roundV" aria-label="Roundness, type a number"></div>
           <div class="row"><label for="thr">Threshold</label><input type="range" id="thr" min="5" max="95" value="50"><input type="number" id="thrV" aria-label="Threshold, type a number"></div>
-          <div class="row"><label for="detail">Detail</label><input type="range" id="detail" min="300" max="1400" step="50" value="900"><input type="number" id="detailV" aria-label="Detail, type a number"></div>
-          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="invert"> Raise light areas</label><label><input type="checkbox" id="cavity"> Deep shadows</label></div>
+          <div class="row"><label for="detail">Detail</label><input type="range" id="detail" min="500" max="1600" step="50" value="1100"><input type="number" id="detailV" aria-label="Detail, type a number"></div>
+          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="invert"> Raise light areas</label><label><input type="checkbox" id="shadows" checked> Soft shadows</label></div>
         </div>
         <div>
           <h2>Light</h2>
+          <div class="row"><label for="el">Height</label><input type="range" id="el" min="10" max="80" value="34"><input type="number" id="elV" aria-label="Light height, type a number"></div>
           <div class="row"><label for="az">Angle</label><input type="range" id="az" min="0" max="359" value="135"><input type="number" id="azV" aria-label="Light angle, type a number"></div>
-          <div class="row"><label for="el">Height</label><input type="range" id="el" min="8" max="85" value="38"><input type="number" id="elV" aria-label="Light height, type a number"></div>
-          <div class="row"><label for="shine">Shine</label><input type="range" id="shine" min="0" max="100" value="60"><input type="number" id="shineV" aria-label="Shine, type a number"></div>
+          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="tilt" checked> Tilt on hover</label></div>
         </div>
         <div>
           <h2>Plate</h2>
           <div class="chips" id="shapes"></div>
           <div class="row" style="margin-top:8px"><label for="margin">Margin</label><input type="range" id="margin" min="0" max="30" value="10"><input type="number" id="marginV" aria-label="Margin, type a number"></div>
-          <div class="row"><label for="bevel">Bevel</label><input type="range" id="bevel" min="0" max="40" value="14"><input type="number" id="bevelV" aria-label="Bevel, type a number"></div>
+          <div class="row"><label for="bevel">Bevel</label><input type="range" id="bevel" min="0" max="40" value="12"><input type="number" id="bevelV" aria-label="Bevel, type a number"></div>
         </div>
       </div>
       </div>
@@ -208,46 +203,37 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
 {
 const $=id=>document.getElementById(id);
 const METALS=[
-  {id:'aluminium',name:'Aluminium',b:[188,193,199],s:[255,255,255]},
-  {id:'steel',name:'Steel',b:[140,147,156],s:[238,245,255]},
-  {id:'silver',name:'Silver',b:[212,214,218],s:[255,255,255]},
-  {id:'gold',name:'Gold',b:[214,170,70],s:[255,236,170]},
-  {id:'brass',name:'Brass',b:[184,150,80],s:[255,230,165]},
-  {id:'copper',name:'Copper',b:[192,112,74],s:[255,198,162]},
-  {id:'rose',name:'Rose gold',b:[212,148,134],s:[255,216,206]},
-  {id:'gunmetal',name:'Gunmetal',b:[82,87,95],s:[200,212,226]}];
+  {id:'aluminium',name:'Aluminium',b:[196,200,206],s:[255,255,255]},
+  {id:'steel',name:'Steel',b:[146,153,162],s:[236,244,255]},
+  {id:'silver',name:'Silver',b:[218,220,224],s:[255,255,255]},
+  {id:'gold',name:'Gold',b:[222,176,74],s:[255,234,170]},
+  {id:'brass',name:'Brass',b:[192,158,86],s:[255,232,170]},
+  {id:'copper',name:'Copper',b:[200,116,78],s:[255,200,164]},
+  {id:'rose',name:'Rose gold',b:[220,154,140],s:[255,218,208]},
+  {id:'gunmetal',name:'Gunmetal',b:[86,91,99],s:[205,216,230]}];
+const CARDS=[
+  {id:'white',name:'White',b:[246,244,239],card:1},
+  {id:'cream',name:'Cream',b:[240,231,211],card:1},
+  {id:'blush',name:'Blush',b:[241,212,213],card:1},
+  {id:'kraft',name:'Kraft',b:[192,153,110],card:1},
+  {id:'black',name:'Black',b:[40,39,38],card:1}];
+const ALL=[...METALS,...CARDS];
 const FINISH=[
-  {id:'brushed',name:'Brushed',shin:26,spec:.55,brush:.11,env:.28},
-  {id:'polished',name:'Polished',shin:110,spec:1,brush:.012,env:.6},
-  {id:'satin',name:'Satin',shin:12,spec:.28,brush:.035,env:.14}];
-const EFFECTS=[
-  {id:'plate',name:'Plate',contour:'linear',tech:'smooth'},
-  {id:'chrome',name:'Chrome',contour:'ring',tech:'chisel'},
-  {id:'pewter',name:'Pewter',contour:'cone',tech:'chisel'},
-  {id:'liquid',name:'Liquid metal',contour:'cove',tech:'smooth'}];
-const TECHS=[{id:'smooth',name:'Smooth'},{id:'chisel',name:'Chisel hard'}];
-/* Photoshop-style gloss contours: remap how lit each slope looks */
-const CONTOURS=[
-  {id:'linear',name:'Linear',f:s=>s,d:'M2 16L16 2'},
-  {id:'ring',name:'Ring',f:s=>.5-.5*Math.cos(s*Math.PI*3),d:'M2 16C4 2 6 2 7 9S11 16 12 9S14 2 16 2'},
-  {id:'cone',name:'Cone',f:s=>1-Math.abs(2*s-1),d:'M2 16L9 2L16 16'},
-  {id:'steps',name:'Rounded steps',f:s=>{const t=s*4,f=Math.floor(t),r=t-f,sm=r*r*(3-2*r);return Math.min(1,(f+sm)/4)},d:'M2 16C5 16 4 12 6 12S8 8 10 8S12 4 14 4S15 2 16 2'},
-  {id:'cove',name:'Cove deep',f:s=>Math.pow(s,2.4),d:'M2 16C12 16 15 10 16 2'}];
-/* chrome reflection: white sky, blue haze, dark horizon line, warm ground */
-const ENV=[[-1,[232,226,214]],[-.35,[128,104,82]],[-.04,[58,50,44]],[.02,[26,30,38]],[.1,[150,158,170]],[.45,[214,218,224]],[.75,[236,238,241]],[1,[255,255,255]]];
-function envAt(t){for(let j=1;j<ENV.length;j++)if(t<=ENV[j][0]){const [t0,c0]=ENV[j-1],[t1,c1]=ENV[j],u=(t-t0)/(t1-t0);return[c0[0]+(c1[0]-c0[0])*u,c0[1]+(c1[1]-c0[1])*u,c0[2]+(c1[2]-c0[2])*u]}return ENV[ENV.length-1][1]}
+  {id:'brushed',name:'Brushed',rough:.42,brush:.32,mirror:0},
+  {id:'satin',name:'Satin',rough:.62,brush:.06,mirror:0},
+  {id:'polished',name:'Polished',rough:.2,brush:.015,mirror:.35},
+  {id:'mirror',name:'Mirror chrome',rough:.09,brush:0,mirror:1}];
 const STYLES=[{id:'emboss',name:'Embossed (raised)'},{id:'deboss',name:'Debossed (pressed in)'}];
-const MODES=[{id:'relief',name:'Relief'},{id:'stamp',name:'Stamp'},{id:'outline',name:'Engraved lines'}];
-const SHAPES=[{id:'round',name:'Rounded'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
-const DEF={effect:'plate',tech:'smooth',contour:'linear',metal:'aluminium',finish:'brushed',style:'emboss',mode:'relief',depth:45,soft:4,thr:50,detail:900,invert:false,cavity:true,az:135,el:38,shine:60,shape:'round',margin:10,bevel:14,clear:false};
+const MODES=[{id:'shape',name:'Shapes (crisp edges)'},{id:'photo',name:'Photo (soft relief)'}];
+const SHAPES=[{id:'round',name:'Rounded card'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
+const DEF={mat:'aluminium',finish:'brushed',style:'emboss',mode:'shape',depth:50,round:10,thr:50,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:12,clear:false};
 const S={...DEF};
-try{Object.assign(S,JSON.parse(localStorage.getItem('metalDarkroom')||'{}'))}catch(e){}
-try{if(innerWidth<600&&!localStorage.getItem('metalDarkroom'))S.detail=700}catch(e){}
-const save=()=>{try{localStorage.setItem('metalDarkroom',JSON.stringify(S))}catch(e){}};
-const view=$('plate'),sheet=$('sheet');
-let img=null,imgId=0,H=null,hKey='',brush=null,bKey='';
+try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv)Object.assign(S,sv);else if(innerWidth<600)S.detail=800}catch(e){}
+const save=()=>{try{localStorage.setItem('metalDarkroom2',JSON.stringify(S))}catch(e){}};
+const cv=$('plate'),sheet=$('sheet');
+let img=null,imgId=0,H=null,hKey='';
 
-/* ---------- height map ---------- */
+/* ---------- height field ---------- */
 function boxBlur(src,W,Hh,r){
   r=Math.round(r);if(r<1)return src;
   const tmp=new Float32Array(W*Hh),out=new Float32Array(W*Hh),n=2*r+1;
@@ -260,144 +246,212 @@ function boxBlur(src,W,Hh,r){
   return out;
 }
 const blur=(a,W,Hh,r)=>boxBlur(boxBlur(a,W,Hh,r*.75),W,Hh,r*.75);
-function shapePath(g,sh,W,Hh,sc){
+/* exact Euclidean distance transform (Felzenszwalb): distance from each pixel to the nearest pixel where on(i) is true */
+function edt(on,W,Hh){
+  const INF=1e20,g=new Float64Array(W*Hh),n=Math.max(W,Hh),f=new Float64Array(n),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1);
+  for(let i=0;i<W*Hh;i++)g[i]=on(i)?0:INF;
+  const pass=(len)=>{let k=0;v[0]=0;z[0]=-INF;z[1]=INF;
+    for(let q=1;q<len;q++){let s;do{const p=v[k];s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p);if(s<=z[k])k--;else break}while(k>=0);k++;v[k]=q;z[k]=s;z[k+1]=INF}
+    k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;const p=v[k];d[q]=(q-p)*(q-p)+f[p]}};
+  for(let x=0;x<W;x++){for(let y=0;y<Hh;y++)f[y]=g[y*W+x];pass(Hh);for(let y=0;y<Hh;y++)g[y*W+x]=d[y]}
+  for(let y=0;y<Hh;y++){for(let x=0;x<W;x++)f[x]=g[y*W+x];pass(W);for(let x=0;x<W;x++)g[y*W+x]=d[x]}
+  const out=new Float32Array(W*Hh);for(let i=0;i<W*Hh;i++)out[i]=Math.sqrt(g[i]);return out;
+}
+const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
+function shapePath(g,sh,W,Hh){
   g.beginPath();
-  if(sh==='circle'){g.arc(W/2,Hh/2,Math.min(W,Hh)/2-1,0,Math.PI*2)}
-  else if(sh==='rect'){g.rect(0,0,W,Hh)}
-  else{const r=Math.min(W,Hh)*(sh==='tag'?.12:.07);g.roundRect?g.roundRect(1,1,W-2,Hh-2,r):g.rect(0,0,W,Hh);
-    if(sh==='tag'){g.moveTo(W*.075+Math.min(W,Hh)*.045,Hh/2);g.arc(W*.075,Hh/2,Math.min(W,Hh)*.045,0,Math.PI*2,true)}}
+  if(sh==='circle')g.arc(W/2,Hh/2,Math.min(W,Hh)/2-2,0,Math.PI*2);
+  else if(sh==='rect')g.rect(1,1,W-2,Hh-2);
+  else{const r=Math.min(W,Hh)*(sh==='tag'?.12:.07);g.roundRect?g.roundRect(2,2,W-4,Hh-4,r):g.rect(2,2,W-4,Hh-4);
+    if(sh==='tag'){const hr=Math.min(W,Hh)*.045;g.moveTo(W*.075+hr,Hh/2);g.arc(W*.075,Hh/2,hr,0,Math.PI*2,true)}}
 }
 function heights(){
-  const ar=(img.naturalHeight||img.height)/(img.naturalWidth||img.width);
-  let PW,PH;const D=S.detail;
-  if(S.shape==='circle'){PW=PH=D}else if(ar>=1){PH=D;PW=Math.round(D/ar)}else{PW=D;PH=Math.round(D*ar)}
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ar=ih/iw,D=S.detail;
+  let PW,PH;if(S.shape==='circle'){PW=PH=D}else if(ar>=1){PH=D;PW=Math.round(D/ar)}else{PW=D;PH=Math.round(D*ar)}
   if(S.shape==='tag')PW=Math.round(PW*1.12);
-  const key=[imgId,PW,PH,S.shape,S.mode,S.style,S.soft,S.thr,S.invert,S.margin,S.bevel,S.tech].join('|');
-  if(key===hKey&&H)return H;
-  const sc=Math.max(PW,PH)/900,N=PW*PH;
-  // plate mask
-  const mc=document.createElement('canvas');mc.width=PW;mc.height=PH;const mg=mc.getContext('2d');
-  mg.fillStyle='#000';shapePath(mg,S.shape,PW,PH,sc);mg.fill('evenodd');
+  const key=[imgId,PW,PH,S.shape,S.mode,S.style,S.round,S.thr,S.invert,S.margin,S.bevel].join('|');
+  if(key===hKey&&H)return false;
+  const N=PW*PH,sc=Math.max(PW,PH)/1000;
+  const mc=document.createElement('canvas');mc.width=PW;mc.height=PH;const mg=mc.getContext('2d',{willReadFrequently:true});
+  mg.fillStyle='#000';shapePath(mg,S.shape,PW,PH);mg.fill('evenodd');
   const md=mg.getImageData(0,0,PW,PH).data,M=new Float32Array(N);for(let i=0;i<N;i++)M[i]=md[i*4+3]/255;
-  // artwork placed inside the plate
-  let ax=0,ay=0,aw=PW,ah=PH;const m=Math.min(PW,PH)*S.margin/100;
+  // place the picture inside the plate
+  let ax,ay,aw,ah;const m=Math.min(PW,PH)*S.margin/100;
   if(S.shape==='circle'){const s=(PW-2*m)*.72;ax=(PW-s)/2;ay=(PH-s)/2;aw=ah=s}
   else{ax=m;ay=m;aw=PW-2*m;ah=PH-2*m;if(S.shape==='tag'){const h=PW*.15;ax+=h;aw-=h}}
-  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,f=Math.min(aw/iw,ah/ih);
-  const dw=iw*f,dh=ih*f;
+  const f=Math.min(aw/iw,ah/ih),dw=iw*f,dh=ih*f;
   const ac=document.createElement('canvas');ac.width=PW;ac.height=PH;const ag=ac.getContext('2d',{willReadFrequently:true});
-  ag.fillStyle='#fff';ag.fillRect(0,0,PW,PH);ag.drawImage(img,ax+(aw-dw)/2,ay+(ah-dh)/2,dw,dh);
-  const d=ag.getImageData(0,0,PW,PH).data;
-  let A=new Float32Array(N);
-  for(let i=0;i<N;i++){const l=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;A[i]=S.invert?l:1-l}
-  const t=S.thr/100;
-  if(S.mode==='stamp'){A=blur(A,PW,PH,1.2*sc);for(let i=0;i<N;i++){const v=(A[i]-t)*14+.5;A[i]=v<0?0:v>1?1:v}}
-  if(S.mode==='outline'){const B=blur(A,PW,PH,1.5*sc),E=new Float32Array(N);
-    for(let y=1;y<PH-1;y++)for(let x=1;x<PW-1;x++){const i=y*PW+x,gx=B[i+1]-B[i-1],gy=B[i+PW]-B[i-PW];E[i]=Math.min(1,Math.hypot(gx,gy)*(6/sc)*(1.6-t))}
-    A=E}
-  if(S.tech==='chisel'){ // hard, faceted bevel: flat top with straight sloped sides
-    const R=Math.max(2,S.soft*1.6+2)*sc;A=boxBlur(A,PW,PH,R);for(let i=0;i<N;i++){const v=A[i]*2;A[i]=v>1?1:v}A=boxBlur(A,PW,PH,.6*sc)}
-  else A=blur(A,PW,PH,S.soft*sc);
-  // bevelled plate edge
-  let P=S.bevel?blur(M,PW,PH,S.bevel*sc):M;if(S.tech==='chisel'&&S.bevel){P=boxBlur(M,PW,PH,S.bevel*1.4*sc);P=P.map(v=>Math.min(1,v*2))}
+  ag.fillStyle='#fff';ag.fillRect(0,0,PW,PH);ag.imageSmoothingQuality='high';ag.drawImage(img,ax+(aw-dw)/2,ay+(ah-dh)/2,dw,dh);
+  const d=ag.getImageData(0,0,PW,PH).data,ink=new Float32Array(N);
+  for(let i=0;i<N;i++){const l=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;ink[i]=S.invert?l:1-l}
+  let A;const w=Math.max(1.2,S.round*sc);
+  if(S.mode==='shape'){
+    // crisp die: signed distance to the outline, then a rounded shoulder of width w
+    const sm=blur(ink,PW,PH,.8*sc),t=S.thr/100,inside=i=>sm[i]>t;
+    const dIn=edt(i=>!inside(i),PW,PH),dOut=edt(inside,PW,PH);A=new Float32Array(N);
+    for(let i=0;i<N;i++){const sd=inside(i)?dIn[i]-.5:-(dOut[i]-.5);A[i]=ss(-w*.18,w,sd)}
+    A=blur(A,PW,PH,1.15*sc);
+  }else{
+    A=blur(ink,PW,PH,w*.6);
+  }
+  // plate edge: a rounded bevel measured in from the outline
+  let P=M;if(S.bevel>0){const dE=edt(i=>M[i]<.5,PW,PH),bw=S.bevel*sc*1.2;P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=ss(0,bw,dE[i])*Math.min(1,M[i]*1.5)}
   const sign=S.style==='deboss'?-1:1,T=new Float32Array(N);
-  for(let i=0;i<N;i++)T[i]=P[i]*.55+A[i]*M[i]*sign;
-  const Cv=blur(T,PW,PH,7*sc),C=new Float32Array(N);for(let i=0;i<N;i++)C[i]=Cv[i]-T[i];
-  hKey=key;H={PW,PH,T,M,C,sc};return H;
-}
-function brushTex(W,Hh){
-  const key=W+'x'+Hh;if(key===bKey)return brush;
-  let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-  const B=new Float32Array(W*Hh);let row=0;
-  for(let y=0;y<Hh;y++){row=row*.6+(rnd()-.5)*.8;let v=0;for(let x=0;x<W;x++){v=v*.97+(rnd()-.5)*.35;B[y*W+x]=row+v}}
-  bKey=key;brush=B;return B;
+  for(let i=0;i<N;i++)T[i]=P[i]*.5+A[i]*sign*Math.min(1,P[i]*3+.0001);
+  // ambient occlusion from local cavity
+  const Bv=blur(T,PW,PH,9*sc),Bs=blur(T,PW,PH,3*sc);
+  const tex=new Float32Array(N*4);
+  for(let y=0;y<PH;y++){const ty=PH-1-y;for(let x=0;x<PW;x++){const i=y*PW+x,j=(ty*PW+x)*4;
+    const cav=Math.max(0,Bv[i]-T[i])*1.4+Math.max(0,Bs[i]-T[i])*1.2;
+    tex[j]=T[i];tex[j+1]=M[i];tex[j+2]=Math.max(.45,1-cav);tex[j+3]=1}}
+  H={PW,PH,sc,tex};hKey=key;return true;
 }
 
-/* ---------- lighting ---------- */
-let plateCv=document.createElement('canvas');
-function shade(){
-  const {PW,PH,T,M,C,sc}=H,N=PW*PH;
-  const mt=METALS.find(m=>m.id===S.metal)||METALS[0],fn=FINISH.find(f=>f.id===S.finish)||FINISH[0];
-  const a=S.az*Math.PI/180,e=S.el*Math.PI/180;
-  const L=[Math.cos(e)*Math.cos(a),-Math.cos(e)*Math.sin(a),Math.sin(e)];
-  let hx=L[0],hy=L[1],hz=L[2]+1;const hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
-  const k=(S.depth/100)*16*sc,B=brushTex(PW,PH),shin=fn.shin,spA=fn.spec*(S.shine/60),cav=S.cavity?9:3;
-  plateCv.width=PW;plateCv.height=PH;const g=plateCv.getContext('2d');const id=g.createImageData(PW,PH),o=id.data;
-  const [br,bg,bb]=mt.b,[sr,sg,sb]=mt.s,cf=(CONTOURS.find(c=>c.id===S.contour)||CONTOURS[0]).f,fx=S.effect;
-  const lum=(.2126*br+.7152*bg+.0722*bb)/255,tint=[br/255/lum,bg/255/lum,bb/255/lum].map(v=>.3+.7*v);
-  const chrome=fx==='chrome'||fx==='liquid',pew=fx==='pewter';
-  for(let y=0;y<PH;y++){const yu=y===0?0:-PW,yd=y===PH-1?0:PW,grad=1.08-.16*y/PH;
-    for(let x=0;x<PW;x++){const i=y*PW+x;if(M[i]<.004){o[i*4+3]=0;continue}
-      const dx=(T[i+(x<PW-1?1:0)]-T[i-(x>0?1:0)])*.5,dy=(T[i+yd]-T[i+yu])*.5;
-      let nx=-k*dx,ny=-k*dy,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-      const diff=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]);
-      const nh=Math.max(0,nx*hx+ny*hy+nz*hz),spec=Math.pow(nh,shin)*spA;
-      const env=1+fn.env*(nx*.55-ny*.75)*.9;
-      const tex=1+B[i]*fn.brush;
-      const ao=Math.max(.35,1-Math.max(0,C[i])*cav);
-      const glo=cf(diff);
-      if(chrome){ // mirror finish: reflect a sky/horizon/ground gradient, shaped by the gloss contour
-        const ry=2*nz*ny,rx=2*nz*nx,t=Math.max(-1,Math.min(1,.5-ry*1.25+rx*.18+(fx==='liquid'?-.06:0)));
-        const ev=envAt(Math.max(-1,Math.min(1,t+(cf(t*.5+.5)-(t*.5+.5))*.45))),sh=(.8+.3*glo)*ao,l2=.5+.6*lum;
-        o[i*4]=ev[0]*tint[0]*sh*l2+sr*spec*1.2;o[i*4+1]=ev[1]*tint[1]*sh*l2+sg*spec*1.2;o[i*4+2]=ev[2]*tint[2]*sh*l2+sb*spec*1.2}
-      else{
-        const sat=pew?.82:1,dim=pew?.9:1,sp=pew?spec*.35:spec;
-        const lit=(.34+.82*glo)*tex*env*ao*grad*dim;
-        const r0=br*sat+(1-sat)*lum*255,g0=bg*sat+(1-sat)*lum*255,b0=bb*sat+(1-sat)*lum*255;
-        o[i*4]=r0*lit+sr*sp;o[i*4+1]=g0*lit+sg*sp;o[i*4+2]=b0*lit+sb*sp}
-      o[i*4+3]=M[i]*255}}
-  g.putImageData(id,0,0);
+/* ---------- WebGL2 renderer ---------- */
+const VS=`#version 300 es
+in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const FS=`#version 300 es
+precision highp float;
+in vec2 v;out vec4 o;
+uniform sampler2D T;uniform vec2 px;uniform vec3 L;uniform float Z;
+uniform vec3 base;uniform vec3 specC;uniform float rough;uniform float isCard;uniform float brush;uniform float mirror;uniform float shadows;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float h(vec2 uv){return texture(T,uv).r;}
+void main(){
+  vec4 t=texture(T,v);
+  if(t.g<.003){o=vec4(0.);return;}
+  float hl=h(v-vec2(px.x,0.)),hr=h(v+vec2(px.x,0.)),hd=h(v-vec2(0.,px.y)),hu=h(v+vec2(0.,px.y));
+  vec3 n=normalize(vec3((hl-hr)*Z*.5,(hd-hu)*Z*.5,1.));
+  vec2 sp=v/px;
+  if(brush>0.){float b=(vn(vec2(sp.x*.015,sp.y*1.4))-.5)+(vn(vec2(sp.x*.004,sp.y*.31))-.5)*.7;n=normalize(n+vec3(0.,b*brush,0.));}
+  float grain=0.;
+  if(isCard>.5){float f1=vn(sp*.42)-.5,f2=vn(sp*.42+31.7)-.5,f3=vn(sp*1.3+9.1)-.5;n=normalize(n+vec3(f1+f3*.4,f2-f3*.3,0.)*.16);grain=(vn(sp*.9+3.)-.5)*.05;}
+  vec3 l=normalize(L);
+  float diff=max(dot(n,l),0.);
+  float sh=1.;
+  if(shadows>.5&&length(l.xy)>.01){
+    vec2 d=normalize(l.xy);float tz=l.z/length(l.xy);float h0=t.r*Z;
+    for(int i=1;i<=32;i++){float fi=float(i);float s=fi+fi*fi*.18;vec2 q=v+d*s*px;
+      if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)break;
+      float occ=h(q)*Z-(h0+s*tz);sh=min(sh,clamp(1.-occ/(.16*s+1.2),0.,1.));}
+    sh=.25+.75*sh;}
+  vec3 V=vec3(0.,0.,1.),Hh=normalize(l+V);
+  float a=max(rough*rough,.004),nh=max(dot(n,Hh),0.),dd=nh*nh*(a*a-1.)+1.;
+  float D=a*a/(3.14159*dd*dd);
+  float vh=max(dot(V,Hh),0.),fr=pow(1.-vh,5.);
+  float ao=t.b;
+  vec3 c;
+  if(isCard>.5){
+    c=base*(.56+.56*diff*sh)*(1.+grain);
+    c+=vec3(1.)*D*.012*sh*(.04+.96*fr);
+    c*=mix(1.,ao,.85);
+  }else{
+    vec3 F=mix(base,vec3(1.),fr*.6);
+    vec3 r=reflect(-V,n);
+    float ey=clamp(r.y*.55+.66+r.x*.08,0.,1.);
+    vec3 env=mix(vec3(.16,.17,.19),vec3(1.06),smoothstep(.28,.72,ey));
+    env=mix(env,vec3(.93),1.-mirror*.92);
+    c=base*(.30+.78*diff*sh)*mix(1.,env.x,.55+.4*mirror);
+    c+=F*specC/255.*D*.26*sh*(1.-mirror*.4);
+    c=mix(c,base*env*1.05*(.65+.35*sh)+specC/255.*D*.2*sh,mirror*.8);
+    c*=mix(1.,ao,.75);
+  }
+  c=min(c,vec3(1.));
+  o=vec4(c*t.g,t.g);
+}`;
+let gl=null,prog=null,tex=null,U={};
+function initGL(){
+  gl=cv.getContext('webgl2',{premultipliedAlpha:true,preserveDrawingBuffer:true,alpha:true,antialias:false});
+  if(!gl)return false;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  for(const n of['T','px','L','Z','base','specC','rough','isCard','brush','mirror','shadows'])U[n]=gl.getUniformLocation(prog,n);
+  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return true;
 }
-function compose(cv,clear){
-  const {PW,PH}=H,pad=Math.round(Math.max(PW,PH)*.07);
-  cv.width=PW+pad*2;cv.height=PH+pad*2;const g=cv.getContext('2d');
-  if(!clear){g.fillStyle='#e9e8e4';g.fillRect(0,0,cv.width,cv.height);
-    const a=S.az*Math.PI/180,off=Math.max(PW,PH)*.018*(1.2-S.el/90);
-    g.shadowColor='rgba(30,30,28,.38)';g.shadowBlur=Math.max(PW,PH)*.03;g.shadowOffsetX=-Math.cos(a)*off;g.shadowOffsetY=Math.sin(a)*off}
-  g.drawImage(plateCv,pad,pad);g.shadowColor='transparent';
+/* light: from the angle slider at rest, from the pointer or phone tilt when moving */
+let tx=0,ty=0,ttx=0,tty=0,anim=0;
+function lightDir(){
+  const mag=Math.min(1,Math.hypot(tx,ty));
+  let az=S.az*Math.PI/180,el=S.el*Math.PI/180;
+  if(mag>.03){const pa=Math.atan2(-ty,tx);az=Math.atan2(Math.sin(az)*(1-mag)+Math.sin(pa)*mag,Math.cos(az)*(1-mag)+Math.cos(pa)*mag);el=el*(1-.45*mag)}
+  return[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];
 }
-function lightWords(){const d=['right','top right','top','top left','left','bottom left','bottom','bottom right'][Math.round(((S.az%360)+360)%360/45)%8];return `Light from the ${d}, ${S.el}° high`}
-function draw(){if(!img)return;heights();shade();compose(view,false);
-  $('lightTxt').textContent=lightWords();
+function render(){
+  if(!gl||!H)return;
+  const mt=ALL.find(m=>m.id===S.mat)||ALL[0],fn=FINISH.find(f=>f.id===S.finish)||FINISH[0],card=!!mt.card;
+  gl.viewport(0,0,H.PW,H.PH);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1i(U.T,0);gl.uniform2f(U.px,1/H.PW,1/H.PH);gl.uniform3fv(U.L,lightDir());
+  gl.uniform1f(U.Z,(S.depth/100)*30*H.sc*(card?.8:1));
+  gl.uniform3f(U.base,mt.b[0]/255,mt.b[1]/255,mt.b[2]/255);gl.uniform3fv(U.specC,mt.s||[255,255,255]);
+  gl.uniform1f(U.rough,card?.85:fn.rough);gl.uniform1f(U.isCard,card?1:0);gl.uniform1f(U.brush,card?0:fn.brush);
+  gl.uniform1f(U.mirror,card?0:fn.mirror);gl.uniform1f(U.shadows,S.shadows?1:0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  cv.style.transform=S.tilt||gyroOn?`rotateY(${tx*9}deg) rotateX(${ty*9}deg)`:'';
+}
+function rebuild(){
+  if(!img||!gl)return;
+  if(heights()){cv.width=H.PW;cv.height=H.PH;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,H.PW,H.PH,0,gl.RGBA,gl.FLOAT,H.tex)}
+  render();info();
+}
+function info(){
+  const mt=ALL.find(m=>m.id===S.mat)||ALL[0];
   $('dims').textContent=`${H.PW} × ${H.PH}`;
-  const mt=METALS.find(m=>m.id===S.metal)||METALS[0];
-  $('size').textContent=`${(EFFECTS.find(x=>x.id===S.effect)||EFFECTS[0]).name} · ${mt.name} · ${(FINISH.find(f=>f.id===S.finish)||FINISH[0]).name.toLowerCase()} · ${S.style==='deboss'?'debossed':'embossed'}`}
-let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
-let lraf=0;const queueLight=()=>{if(!lraf)lraf=requestAnimationFrame(()=>{lraf=0;if(!H)return;shade();compose(view,false);$('lightTxt').textContent=lightWords()})};
+  $('size').textContent=`${mt.name}${mt.card?' card':' · '+(FINISH.find(f=>f.id===S.finish)||FINISH[0]).name.toLowerCase()} · ${S.style==='deboss'?'debossed':'embossed'}`;
+}
+let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rebuild()})};
+let lraf=0;const queueLight=()=>{if(!lraf)lraf=requestAnimationFrame(()=>{lraf=0;render();if(H)info()})};
+function ease(){tx+=(ttx-tx)*.18;ty+=(tty-ty)*.18;render();if(Math.abs(ttx-tx)+Math.abs(tty-ty)>.002)anim=requestAnimationFrame(ease);else{tx=ttx;ty=tty;render();anim=0}}
+function setTilt(x,y){ttx=Math.max(-1,Math.min(1,x));tty=Math.max(-1,Math.min(1,y));if(!anim)anim=requestAnimationFrame(ease)}
 
 /* ---------- controls ---------- */
-const chipRow=(el,list,key,swatch)=>{$(el).innerHTML=list.map(o=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${S[key]===o.id}">${o.d?`<svg class="cv" viewBox="0 0 18 18" aria-hidden="true"><path d="${o.d}"/></svg>`:''}${swatch?`<i style="background:linear-gradient(135deg,rgb(${o.s.map(v=>Math.round(v*.9))}),rgb(${o.b}) 55%,rgb(${o.b.map(v=>Math.round(v*.6))}))"></i>`:''}${o.name}</button>`).join('')};
-const ROWS={effects:[EFFECTS,'effect'],techs:[TECHS,'tech'],contours:[CONTOURS,'contour'],metals:[METALS,'metal',1],finishes:[FINISH,'finish'],styles:[STYLES,'style'],modes:[MODES,'mode'],shapes:[SHAPES,'shape']};
-const LIGHT=['az','el','shine'],PRESS=['depth'];
+const sw=o=>`<i style="background:linear-gradient(135deg,rgb(${(o.s||o.b).map(v=>Math.round(Math.min(255,v*.95+20)))}),rgb(${o.b}) 55%,rgb(${o.b.map(v=>Math.round(v*.62))}))"></i>`;
+const chipRow=(el,list,key,swatch,dis)=>{$(el).innerHTML=list.map(o=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${S[key]===o.id}"${dis?' disabled':''}>${swatch?sw(o):''}${o.name}</button>`).join('')};
+const ROWS={metals:[METALS,'mat',1],cards:[CARDS,'mat',1],finishes:[FINISH,'finish'],styles:[STYLES,'style'],modes:[MODES,'mode'],shapes:[SHAPES,'shape']};
+const NUMS=['depth','round','thr','detail','el','az','margin','bevel'],LIGHTS=['depth','el','az'];
 function sync(){
-  for(const id in ROWS){const [l,k,sw]=ROWS[id];chipRow(id,l,k,sw)}
-  for(const k of['depth','soft','thr','detail','az','el','shine','margin','bevel']){$(k).value=S[k];$(k+'V').value=S[k]}
-  for(const k of['invert','cavity','clear'])$(k).checked=S[k];
-  $('thr').disabled=S.mode==='relief';
+  const card=!!(ALL.find(m=>m.id===S.mat)||{}).card;
+  for(const id in ROWS){const [l,k,s]=ROWS[id];chipRow(id,l,k,s,id==='finishes'&&card)}
+  for(const k of NUMS){$(k).value=S[k];$(k+'V').value=S[k]}
+  for(const k of['invert','shadows','tilt','clear'])$(k).checked=S[k];
+  $('thr').disabled=S.mode!=='shape';
 }
-for(const id in ROWS){const [,k]=ROWS[id];$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;
-  if(k==='effect'){const ef=EFFECTS.find(x=>x.id===S.effect);S.contour=ef.contour;S.tech=ef.tech;if(ef.id==='liquid'){S.soft=Math.max(S.soft,9);S.depth=Math.max(S.depth,60)}if(ef.id==='pewter'){S.finish='satin';if(S.metal==='aluminium')S.metal='silver'}if(ef.id==='chrome'||ef.id==='liquid')S.finish='polished';if(ef.id==='plate')S.finish='brushed'}
-  sync();save();(k==='metal'||k==='finish'||k==='contour')?queueLight():queue()})}
-for(const k of['depth','soft','thr','detail','az','el','shine','margin','bevel'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();(LIGHT.includes(k)||PRESS.includes(k))?queueLight():queue()});
-for(const k of['invert','cavity'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();k==='cavity'?queueLight():queue()});
+for(const id in ROWS){const [,k]=ROWS[id];$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S[k]=b.dataset.v;sync();save();(id==='metals'||id==='cards'||id==='finishes')?queueLight():queue()})}
+for(const k of NUMS)$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();LIGHTS.includes(k)?queueLight():queue()});
+for(const k of['invert'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();queue()});
+$('shadows').addEventListener('change',e=>{S.shadows=e.target.checked;save();queueLight()});
+$('tilt').addEventListener('change',e=>{S.tilt=e.target.checked;save();if(!S.tilt)setTilt(0,0)});
 $('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a background and shadow.')});
-$('resetLight').addEventListener('click',()=>{S.az=DEF.az;S.el=DEF.el;S.shine=DEF.shine;sync();save();queueLight()});
+$('resetLight').addEventListener('click',()=>{S.az=DEF.az;S.el=DEF.el;S.depth=DEF.depth;sync();save();setTilt(0,0);queueLight()});
 
-/* drag on the plate to move the light */
-let dragging=false;
-function lightFrom(e){const r=view.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy;
-  S.az=Math.round(((Math.atan2(-dy,dx)*180/Math.PI)+360)%360);
-  const dist=Math.min(1,Math.hypot(dx,dy)/(Math.min(r.width,r.height)*.55));S.el=Math.round(85-dist*75);
-  for(const k of['az','el']){$(k).value=S[k];$(k+'V').value=S[k]}queueLight()}
-view.addEventListener('pointerdown',e=>{dragging=true;view.classList.add('drag');view.setPointerCapture?.(e.pointerId);lightFrom(e)});
-view.addEventListener('pointermove',e=>{if(dragging)lightFrom(e)});
-const stop=()=>{if(!dragging)return;dragging=false;view.classList.remove('drag');save()};
-view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);
+/* hover to tilt and light; touch drags do the same */
+sheet.addEventListener('pointermove',e=>{if(!S.tilt||gyroOn)return;if(e.pointerType!=='mouse'&&!e.buttons)return;
+  const r=cv.getBoundingClientRect();setTilt(((e.clientX-r.left)/r.width-.5)*2,((e.clientY-r.top)/r.height-.5)*2)});
+sheet.addEventListener('pointerleave',()=>{if(!gyroOn)setTilt(0,0)});
+sheet.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&!gyroOn)setTilt(0,0)});
+/* gyro on phones */
+let gyroOn=false;
+const onOri=e=>{if(e.gamma==null)return;setTilt(e.gamma/28,(e.beta-40)/28)};
+$('gyro').addEventListener('click',async()=>{
+  if(gyroOn){gyroOn=false;removeEventListener('deviceorientation',onOri);$('gyro').setAttribute('aria-pressed','false');setTilt(0,0);return}
+  try{if(window.DeviceOrientationEvent?.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw 0}
+    if(!('DeviceOrientationEvent' in window))throw 0;
+    gyroOn=true;addEventListener('deviceorientation',onOri);$('gyro').setAttribute('aria-pressed','true');toast('Tilt your phone to move the light.')}
+  catch(e){toast('Motion isn\'t available here. Try the site on your phone.')}
+});
 
-let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3000)}
+let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3200)}
 
 /* ---------- loading: drop, choose, paste ---------- */
-function loadSrc(src,name){const i=new Image();i.onload=()=>{img=i;imgId++;$('meta').textContent=`${name}, ${i.naturalWidth}×${i.naturalHeight}`;draw()};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
+function loadSrc(src,name){const i=new Image();i.onload=()=>{img=i;imgId++;$('meta').textContent=`${name}, ${i.naturalWidth}×${i.naturalHeight}`;rebuild()};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
 function load(file){if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');loadSrc(URL.createObjectURL(file),file.name||'Pasted photo')}
 $('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 const drop=$('drop');
@@ -429,22 +483,29 @@ $('pbtn').addEventListener('click',async()=>{
 /* ---------- saving ---------- */
 let dl=null;
 if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
-$('savePng').addEventListener('click',()=>{if(!H)return;const c=document.createElement('canvas');compose(c,S.clear);
+$('savePng').addEventListener('click',()=>{if(!H)return;render();
+  const pad=Math.round(Math.max(H.PW,H.PH)*.07),c=document.createElement('canvas');c.width=H.PW+pad*2;c.height=H.PH+pad*2;const g=c.getContext('2d');
+  if(!S.clear){g.fillStyle='#e9e8e4';g.fillRect(0,0,c.width,c.height);const L=lightDir();
+    g.shadowColor='rgba(40,36,30,.34)';g.shadowBlur=Math.max(H.PW,H.PH)*.03;g.shadowOffsetX=-L[0]*H.PW*.015;g.shadowOffsetY=L[1]*H.PH*.015+H.PH*.01}
+  g.drawImage(cv,pad,pad);
   c.toBlob(async b=>{
-    if(dl){try{await dl.save({filename:'metal-plate.png',data:b});toast('Saved metal-plate.png');return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
+    if(dl){try{await dl.save({filename:'embossed-plate.png',data:b});toast('Saved embossed-plate.png');return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
     $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
 
 /* ---------- sample: a star badge ---------- */
 function sample(){
   const c=document.createElement('canvas');c.width=600;c.height=600;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,600,600);g.strokeStyle='#000';g.fillStyle='#000';
-  g.lineWidth=22;g.beginPath();g.arc(300,300,250,0,Math.PI*2);g.stroke();
-  g.lineWidth=6;g.beginPath();g.arc(300,300,212,0,Math.PI*2);g.stroke();
+  g.lineWidth=24;g.beginPath();g.arc(300,300,250,0,Math.PI*2);g.stroke();
+  g.lineWidth=7;g.beginPath();g.arc(300,300,210,0,Math.PI*2);g.stroke();
   g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?62:150;g.lineTo(300+Math.cos(a)*q,268+Math.sin(a)*q)}g.closePath();g.fill();
-  g.font='600 54px "Inter Tight","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.fillText('DARKROOM',300,478);
+  g.font='700 58px "Inter Tight","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.fillText('DARKROOM',300,480);
   return c;
 }
-sync();img=sample();$('meta').textContent='Sample badge, upload your own to replace it';draw();
+sync();
+let ok=false;try{ok=initGL()}catch(e){console.error(e)}
+if(!ok){sheet.innerHTML='<p class="nogl">This needs a browser with WebGL2 (recent Chrome, Safari 16+ or Firefox).</p>'}
+else{img=sample();$('meta').textContent='Sample badge, upload your own to replace it';rebuild()}
 }
 </script>
 
