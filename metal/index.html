@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f0eb">
+<title>Metal darkroom</title>
+<meta name="claude:search" content="A photo to embossed metal plate maker. Drag, choose or paste an image and it is pressed into a lit 3D plate of aluminium, steel, silver, gold, brass, copper, rose gold or gunmetal, raised or stamped in, with brushed, polished or satin finishes, relief, stamp or engraved line styles, and rounded, square, coin or tag plates. Drag on the plate to move the light, then save a PNG with or without a background. Quiet off-white studio look with grey bevelled buttons; works on phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#dfe5ea;--aida:#f3efe6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%}
+button,label,.drop,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #5b6a77;outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 16px;background:var(--btn);border:1px solid #9c9b97;border-radius:2px;box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3,0 1px 0 rgba(0,0,0,.06);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.b:hover{background:#e6e5e1}.b:active{box-shadow:inset 0 2px 0 #b9b8b3}
+.b[aria-pressed=true]{background:var(--blue);border-color:#8f9aa4}
+@media(pointer:coarse){.b{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco canvas{position:absolute;opacity:.55}
+@media(max-width:860px){#deco canvas{opacity:.3}#deco canvas:nth-child(n+3){display:none}}
+nav{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) max(3vw,16px) 18px}
+.logo{color:inherit;text-decoration:none;font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo:hover{opacity:.7}
+.logo i{font:italic 400 25px/1 "Instrument Serif",serif;letter-spacing:0}
+.box{justify-self:end;display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #9c9b97;background:var(--btn);box-shadow:inset 0 1px 0 #f6f5f2,inset 0 -2px 0 #b9b8b3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.box b{font-weight:500;letter-spacing:.1em}
+@media(max-width:860px){
+nav{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.box span{display:none}}
+@media(max-width:380px){.box{display:none}}
+</style>
+<div id="deco" aria-hidden="true"></div>
+<nav>
+  <a class="logo" id="home" href="../" title="Back to home">METAL<i>darkroom</i></a>
+  <button class="b" id="snd" aria-pressed="true">Sound on</button>
+  <div class="box"><span>Plate:</span> <b id="dims"></b></div>
+</nav>
+<input type="file" id="file" accept="image/*" hidden>
+
+<style>
+main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(12px,4vh,48px) max(3vw,16px) 64px}
+.win{width:min(1120px,100%);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(20px,3.5vw,40px)}
+.win h1{font:400 clamp(30px,4vw,44px)/1.05 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
+.win h1 i{font-style:italic}
+.lede{max-width:64ch;margin:0 auto 22px;text-align:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;grid-template-areas:"view rtop" "view rbot";gap:20px 24px;align-items:start}
+.rtop{grid-area:rtop;display:grid;gap:8px}.rbot{grid-area:rbot;display:grid;gap:20px}.viewer{grid-area:view}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rtop" "view" "rbot";gap:16px}}
+@media(max-width:600px){main{padding:4px max(10px,env(safe-area-inset-left)) 24px}.win{padding:22px 14px}.win h1{font-size:34px}.lede{font-size:12.5px;margin-bottom:16px}}
+</style>
+<main>
+  <section class="win">
+    <h1>Photos, pressed<br><i>into metal</i></h1>
+    <p class="lede">Turn a picture into an embossed metal plate. Pick the metal and finish, raise it or stamp it in, then drag on the plate to move the light across it.</p>
+
+    <div class="work">
+<style>
+.drop{display:grid;justify-items:center;gap:10px;padding:20px 14px;text-align:center;background:var(--paper);border:1.5px dashed #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--blue);border-color:#6f7f8c}
+.drop pre{margin:0;font:9px/1 "IBM Plex Mono",monospace;color:#8f8d87}
+.drop strong{font:400 22px/1.05 "Instrument Serif",serif;color:#3a3a37}
+.drop small{color:var(--mute);font-size:11px}
+.tc{display:none}
+@media(hover:none) and (pointer:coarse){.dk{display:none!important}.tc{display:block}span.tc{display:inline}}
+@media(max-width:860px){.drop{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:14px;gap:4px 14px}.drop pre{grid-row:1/4}.drop .b{grid-column:2;min-height:44px}}
+.prow{display:flex;gap:6px}
+.paste{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 10px;background:var(--paper);border:1px dashed #9c9b97;color:var(--mute);caret-color:transparent;font-size:11.5px;text-align:center;cursor:text;overflow:hidden;white-space:nowrap}
+.paste:empty::before{content:attr(data-ph)}
+.paste:focus{outline:none;border-style:solid;border-color:#6f7f8c;background:var(--blue);color:var(--ink)}
+.paste:focus:empty::before{content:attr(data-on)}
+@media(pointer:coarse){.paste{min-height:44px}}
+</style>
+      <div class="rtop">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add a photo: drop one here or choose one">
+<pre> .-------.
+ |  /\   |
+ | /__\  |
+ '-------'</pre>
+        <strong class="dk">Drag &amp; drop a photo</strong><strong class="tc">Add a photo</strong>
+        <small class="dk">JPG, PNG, WebP or GIF</small><small class="tc">From Photos, Camera or Files</small>
+        <span class="b" style="background:var(--btn)"><span class="dk">Choose from folder</span><span class="tc">Choose photo</span></span>
+      </div>
+      <div class="prow">
+        <div class="paste" id="paste" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="Paste a photo here" data-ph="Paste a copied photo here" data-on="Ctrl/Cmd+V, or long-press and Paste"></div>
+        <button class="b" id="pbtn">Paste</button>
+      </div>
+      </div>
+
+
+<style>
+.viewer{display:grid;gap:8px}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:11.5px}
+.sheet{position:relative;background:#e9e8e4;border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);line-height:0;overflow:hidden}
+#plate{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+#plate.drag{cursor:grabbing}
+.sheet.over{outline:2px dashed #5b6a77;outline-offset:-8px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px}
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.saves .b{min-height:44px}
+.sv{background:var(--blue)!important;border-color:#8f9aa4!important}
+.clr{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.clr input{accent-color:#5b6a77;width:15px;height:15px}
+@media(pointer:coarse){.clr{min-height:46px}}
+</style>
+      <div class="viewer">
+        <div class="vbar"><span>Drag on the plate to move the light</span><span id="lightTxt"></span></div>
+        <div class="sheet" id="sheet"><canvas id="plate" aria-label="Embossed metal plate preview"></canvas></div>
+        <div class="cap"><span id="meta">Sample image, upload your own to replace it</span><span id="size"></span></div>
+        <div class="saves">
+          <button class="b sv" id="savePng">Save .png</button>
+          <button class="b" id="resetLight">Reset light</button>
+        </div>
+        <label class="clr"><input type="checkbox" id="clear"> Transparent PNG background</label>
+      </div>
+
+<style>
+.ctl{display:grid;gap:18px}
+.ctl h2{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:#55534f}
+.row{display:grid;grid-template-columns:82px minmax(0,1fr) 38px;align-items:center;gap:8px}
+input[type=range]{width:100%;height:32px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#a6a5a0;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--btn);border:1px solid #8a8984;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:4px;background:#a6a5a0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--btn);border:1px solid #8a8984}
+input[type=range]:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .b{min-height:32px;padding:0 12px;font-size:10.5px}
+.chips .b i{display:inline-block;width:13px;height:13px;margin-right:7px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-2px}
+.sub{margin:12px 0 8px;color:#55534f}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;background:var(--btn);border:1px solid #9c9b97;box-shadow:inset 0 1px 0 #f6f5f2;cursor:pointer;font-size:12px}
+.tog input{accent-color:#5b6a77;width:15px;height:15px}
+@media(pointer:coarse){.chips .b{min-height:42px}.tog label{min-height:46px;font-size:13px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}}
+#toast{min-height:20px;text-align:center;margin-top:10px;color:#3e4c58}
+dialog{border:1px solid var(--edge);background:var(--panel);padding:20px;max-width:min(92vw,900px);max-height:90vh;overflow:auto}
+dialog img{background:repeating-conic-gradient(#e2e1dd 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;max-width:100%;max-height:68vh;margin:12px auto;border:1px solid var(--edge)}
+dialog::backdrop{background:rgba(242,240,235,.75)}
+</style>
+      <div class="rbot">
+      <div class="ctl">
+        <div>
+          <h2>Metal</h2>
+          <div class="chips" id="metals"></div>
+          <p class="sub">Finish</p>
+          <div class="chips" id="finishes"></div>
+        </div>
+        <div>
+          <h2>Press</h2>
+          <div class="chips" id="styles"></div>
+          <p class="sub">Shape of the press</p>
+          <div class="chips" id="modes"></div>
+          <div class="row" style="margin-top:8px"><label for="depth">Depth</label><input type="range" id="depth" min="1" max="100" value="45"><input type="number" id="depthV" aria-label="Depth, type a number"></div>
+          <div class="row"><label for="soft">Softness</label><input type="range" id="soft" min="0" max="20" value="4"><input type="number" id="softV" aria-label="Softness, type a number"></div>
+          <div class="row"><label for="thr">Threshold</label><input type="range" id="thr" min="5" max="95" value="50"><input type="number" id="thrV" aria-label="Threshold, type a number"></div>
+          <div class="row"><label for="detail">Detail</label><input type="range" id="detail" min="300" max="1400" step="50" value="900"><input type="number" id="detailV" aria-label="Detail, type a number"></div>
+          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="invert"> Raise light areas</label><label><input type="checkbox" id="cavity"> Deep shadows</label></div>
+        </div>
+        <div>
+          <h2>Light</h2>
+          <div class="row"><label for="az">Angle</label><input type="range" id="az" min="0" max="359" value="135"><input type="number" id="azV" aria-label="Light angle, type a number"></div>
+          <div class="row"><label for="el">Height</label><input type="range" id="el" min="8" max="85" value="38"><input type="number" id="elV" aria-label="Light height, type a number"></div>
+          <div class="row"><label for="shine">Shine</label><input type="range" id="shine" min="0" max="100" value="60"><input type="number" id="shineV" aria-label="Shine, type a number"></div>
+        </div>
+        <div>
+          <h2>Plate</h2>
+          <div class="chips" id="shapes"></div>
+          <div class="row" style="margin-top:8px"><label for="margin">Margin</label><input type="range" id="margin" min="0" max="30" value="10"><input type="number" id="marginV" aria-label="Margin, type a number"></div>
+          <div class="row"><label for="bevel">Bevel</label><input type="range" id="bevel" min="0" max="40" value="14"><input type="number" id="bevelV" aria-label="Bevel, type a number"></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div style="text-align:center">Right-click or long-press the image to save it.</div>
+  <img id="dlgImg" alt="Saved image">
+  <form method="dialog" style="text-align:center"><button class="b">Close</button></form>
+</dialog>
+
+<script>
+{if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:'){const h=document.getElementById('home');if(h)h.href='https://claude.ai/artifact/8FxA1veTiMxwAHhzaawywR'}}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const METALS=[
+  {id:'aluminium',name:'Aluminium',b:[188,193,199],s:[255,255,255]},
+  {id:'steel',name:'Steel',b:[140,147,156],s:[238,245,255]},
+  {id:'silver',name:'Silver',b:[212,214,218],s:[255,255,255]},
+  {id:'gold',name:'Gold',b:[214,170,70],s:[255,236,170]},
+  {id:'brass',name:'Brass',b:[184,150,80],s:[255,230,165]},
+  {id:'copper',name:'Copper',b:[192,112,74],s:[255,198,162]},
+  {id:'rose',name:'Rose gold',b:[212,148,134],s:[255,216,206]},
+  {id:'gunmetal',name:'Gunmetal',b:[82,87,95],s:[200,212,226]}];
+const FINISH=[
+  {id:'brushed',name:'Brushed',shin:26,spec:.55,brush:.11,env:.28},
+  {id:'polished',name:'Polished',shin:110,spec:1,brush:.012,env:.6},
+  {id:'satin',name:'Satin',shin:12,spec:.28,brush:.035,env:.14}];
+const STYLES=[{id:'emboss',name:'Embossed (raised)'},{id:'deboss',name:'Debossed (pressed in)'}];
+const MODES=[{id:'relief',name:'Relief'},{id:'stamp',name:'Stamp'},{id:'outline',name:'Engraved lines'}];
+const SHAPES=[{id:'round',name:'Rounded'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
+const DEF={metal:'aluminium',finish:'brushed',style:'emboss',mode:'relief',depth:45,soft:4,thr:50,detail:900,invert:false,cavity:true,az:135,el:38,shine:60,shape:'round',margin:10,bevel:14,clear:false};
+const S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('metalDarkroom')||'{}'))}catch(e){}
+try{if(innerWidth<600&&!localStorage.getItem('metalDarkroom'))S.detail=700}catch(e){}
+const save=()=>{try{localStorage.setItem('metalDarkroom',JSON.stringify(S))}catch(e){}};
+const view=$('plate'),sheet=$('sheet');
+let img=null,imgId=0,H=null,hKey='',brush=null,bKey='';
+
+/* ---------- height map ---------- */
+function boxBlur(src,W,Hh,r){
+  r=Math.round(r);if(r<1)return src;
+  const tmp=new Float32Array(W*Hh),out=new Float32Array(W*Hh),n=2*r+1;
+  for(let y=0;y<Hh;y++){let s=0;const o=y*W;
+    for(let x=-r;x<=r;x++)s+=src[o+Math.min(W-1,Math.max(0,x))];
+    for(let x=0;x<W;x++){tmp[o+x]=s/n;s+=src[o+Math.min(W-1,x+r+1)]-src[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;
+    for(let y=-r;y<=r;y++)s+=tmp[Math.min(Hh-1,Math.max(0,y))*W+x];
+    for(let y=0;y<Hh;y++){out[y*W+x]=s/n;s+=tmp[Math.min(Hh-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x]}}
+  return out;
+}
+const blur=(a,W,Hh,r)=>boxBlur(boxBlur(a,W,Hh,r*.75),W,Hh,r*.75);
+function shapePath(g,sh,W,Hh,sc){
+  g.beginPath();
+  if(sh==='circle'){g.arc(W/2,Hh/2,Math.min(W,Hh)/2-1,0,Math.PI*2)}
+  else if(sh==='rect'){g.rect(0,0,W,Hh)}
+  else{const r=Math.min(W,Hh)*(sh==='tag'?.12:.07);g.roundRect?g.roundRect(1,1,W-2,Hh-2,r):g.rect(0,0,W,Hh);
+    if(sh==='tag'){g.moveTo(W*.075+Math.min(W,Hh)*.045,Hh/2);g.arc(W*.075,Hh/2,Math.min(W,Hh)*.045,0,Math.PI*2,true)}}
+}
+function heights(){
+  const ar=(img.naturalHeight||img.height)/(img.naturalWidth||img.width);
+  let PW,PH;const D=S.detail;
+  if(S.shape==='circle'){PW=PH=D}else if(ar>=1){PH=D;PW=Math.round(D/ar)}else{PW=D;PH=Math.round(D*ar)}
+  if(S.shape==='tag')PW=Math.round(PW*1.12);
+  const key=[imgId,PW,PH,S.shape,S.mode,S.style,S.soft,S.thr,S.invert,S.margin,S.bevel].join('|');
+  if(key===hKey&&H)return H;
+  const sc=Math.max(PW,PH)/900,N=PW*PH;
+  // plate mask
+  const mc=document.createElement('canvas');mc.width=PW;mc.height=PH;const mg=mc.getContext('2d');
+  mg.fillStyle='#000';shapePath(mg,S.shape,PW,PH,sc);mg.fill('evenodd');
+  const md=mg.getImageData(0,0,PW,PH).data,M=new Float32Array(N);for(let i=0;i<N;i++)M[i]=md[i*4+3]/255;
+  // artwork placed inside the plate
+  let ax=0,ay=0,aw=PW,ah=PH;const m=Math.min(PW,PH)*S.margin/100;
+  if(S.shape==='circle'){const s=(PW-2*m)*.72;ax=(PW-s)/2;ay=(PH-s)/2;aw=ah=s}
+  else{ax=m;ay=m;aw=PW-2*m;ah=PH-2*m;if(S.shape==='tag'){const h=PW*.15;ax+=h;aw-=h}}
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,f=Math.min(aw/iw,ah/ih);
+  const dw=iw*f,dh=ih*f;
+  const ac=document.createElement('canvas');ac.width=PW;ac.height=PH;const ag=ac.getContext('2d',{willReadFrequently:true});
+  ag.fillStyle='#fff';ag.fillRect(0,0,PW,PH);ag.drawImage(img,ax+(aw-dw)/2,ay+(ah-dh)/2,dw,dh);
+  const d=ag.getImageData(0,0,PW,PH).data;
+  let A=new Float32Array(N);
+  for(let i=0;i<N;i++){const l=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;A[i]=S.invert?l:1-l}
+  const t=S.thr/100;
+  if(S.mode==='stamp'){A=blur(A,PW,PH,1.2*sc);for(let i=0;i<N;i++){const v=(A[i]-t)*14+.5;A[i]=v<0?0:v>1?1:v}}
+  if(S.mode==='outline'){const B=blur(A,PW,PH,1.5*sc),E=new Float32Array(N);
+    for(let y=1;y<PH-1;y++)for(let x=1;x<PW-1;x++){const i=y*PW+x,gx=B[i+1]-B[i-1],gy=B[i+PW]-B[i-PW];E[i]=Math.min(1,Math.hypot(gx,gy)*(6/sc)*(1.6-t))}
+    A=E}
+  A=blur(A,PW,PH,S.soft*sc);
+  // bevelled plate edge
+  const P=S.bevel?blur(M,PW,PH,S.bevel*sc):M;
+  const sign=S.style==='deboss'?-1:1,T=new Float32Array(N);
+  for(let i=0;i<N;i++)T[i]=P[i]*.55+A[i]*M[i]*sign;
+  const Cv=blur(T,PW,PH,7*sc),C=new Float32Array(N);for(let i=0;i<N;i++)C[i]=Cv[i]-T[i];
+  hKey=key;H={PW,PH,T,M,C,sc};return H;
+}
+function brushTex(W,Hh){
+  const key=W+'x'+Hh;if(key===bKey)return brush;
+  let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const B=new Float32Array(W*Hh);let row=0;
+  for(let y=0;y<Hh;y++){row=row*.6+(rnd()-.5)*.8;let v=0;for(let x=0;x<W;x++){v=v*.97+(rnd()-.5)*.35;B[y*W+x]=row+v}}
+  bKey=key;brush=B;return B;
+}
+
+/* ---------- lighting ---------- */
+let plateCv=document.createElement('canvas');
+function shade(){
+  const {PW,PH,T,M,C,sc}=H,N=PW*PH;
+  const mt=METALS.find(m=>m.id===S.metal)||METALS[0],fn=FINISH.find(f=>f.id===S.finish)||FINISH[0];
+  const a=S.az*Math.PI/180,e=S.el*Math.PI/180;
+  const L=[Math.cos(e)*Math.cos(a),-Math.cos(e)*Math.sin(a),Math.sin(e)];
+  let hx=L[0],hy=L[1],hz=L[2]+1;const hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
+  const k=(S.depth/100)*16*sc,B=brushTex(PW,PH),shin=fn.shin,spA=fn.spec*(S.shine/60),cav=S.cavity?9:3;
+  plateCv.width=PW;plateCv.height=PH;const g=plateCv.getContext('2d');const id=g.createImageData(PW,PH),o=id.data;
+  const [br,bg,bb]=mt.b,[sr,sg,sb]=mt.s;
+  for(let y=0;y<PH;y++){const yu=y===0?0:-PW,yd=y===PH-1?0:PW,grad=1.08-.16*y/PH;
+    for(let x=0;x<PW;x++){const i=y*PW+x;if(M[i]<.004){o[i*4+3]=0;continue}
+      const dx=(T[i+(x<PW-1?1:0)]-T[i-(x>0?1:0)])*.5,dy=(T[i+yd]-T[i+yu])*.5;
+      let nx=-k*dx,ny=-k*dy,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+      const diff=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]);
+      const nh=Math.max(0,nx*hx+ny*hy+nz*hz),spec=Math.pow(nh,shin)*spA;
+      const env=1+fn.env*(nx*.55-ny*.75)*.9;
+      const tex=1+B[i]*fn.brush;
+      const ao=Math.max(.35,1-Math.max(0,C[i])*cav);
+      const lit=(.34+.82*diff)*tex*env*ao*grad;
+      o[i*4]=br*lit+sr*spec;o[i*4+1]=bg*lit+sg*spec;o[i*4+2]=bb*lit+sb*spec;o[i*4+3]=M[i]*255}}
+  g.putImageData(id,0,0);
+}
+function compose(cv,clear){
+  const {PW,PH}=H,pad=Math.round(Math.max(PW,PH)*.07);
+  cv.width=PW+pad*2;cv.height=PH+pad*2;const g=cv.getContext('2d');
+  if(!clear){g.fillStyle='#e9e8e4';g.fillRect(0,0,cv.width,cv.height);
+    const a=S.az*Math.PI/180,off=Math.max(PW,PH)*.018*(1.2-S.el/90);
+    g.shadowColor='rgba(30,30,28,.38)';g.shadowBlur=Math.max(PW,PH)*.03;g.shadowOffsetX=-Math.cos(a)*off;g.shadowOffsetY=Math.sin(a)*off}
+  g.drawImage(plateCv,pad,pad);g.shadowColor='transparent';
+}
+function lightWords(){const d=['right','top right','top','top left','left','bottom left','bottom','bottom right'][Math.round(((S.az%360)+360)%360/45)%8];return `Light from the ${d}, ${S.el}° high`}
+function draw(){if(!img)return;heights();shade();compose(view,false);
+  $('lightTxt').textContent=lightWords();
+  $('dims').textContent=`${H.PW} × ${H.PH}`;
+  const mt=METALS.find(m=>m.id===S.metal)||METALS[0];
+  $('size').textContent=`${mt.name} · ${(FINISH.find(f=>f.id===S.finish)||FINISH[0]).name.toLowerCase()} · ${S.style==='deboss'?'debossed':'embossed'}`}
+let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+let lraf=0;const queueLight=()=>{if(!lraf)lraf=requestAnimationFrame(()=>{lraf=0;if(!H)return;shade();compose(view,false);$('lightTxt').textContent=lightWords()})};
+
+/* ---------- controls ---------- */
+const chipRow=(el,list,key,swatch)=>{$(el).innerHTML=list.map(o=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${S[key]===o.id}">${swatch?`<i style="background:linear-gradient(135deg,rgb(${o.s.map(v=>Math.round(v*.9))}),rgb(${o.b}) 55%,rgb(${o.b.map(v=>Math.round(v*.6))}))"></i>`:''}${o.name}</button>`).join('')};
+const ROWS={metals:[METALS,'metal',1],finishes:[FINISH,'finish'],styles:[STYLES,'style'],modes:[MODES,'mode'],shapes:[SHAPES,'shape']};
+const LIGHT=['az','el','shine'],PRESS=['depth'];
+function sync(){
+  for(const id in ROWS){const [l,k,sw]=ROWS[id];chipRow(id,l,k,sw)}
+  for(const k of['depth','soft','thr','detail','az','el','shine','margin','bevel']){$(k).value=S[k];$(k+'V').value=S[k]}
+  for(const k of['invert','cavity','clear'])$(k).checked=S[k];
+  $('thr').disabled=S.mode==='relief';
+}
+for(const id in ROWS){const [,k]=ROWS[id];$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;sync();save();(k==='metal'||k==='finish')?queueLight():queue()})}
+for(const k of['depth','soft','thr','detail','az','el','shine','margin','bevel'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;$(k+'V').value=S[k];save();(LIGHT.includes(k)||PRESS.includes(k))?queueLight():queue()});
+for(const k of['invert','cavity'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();k==='cavity'?queueLight():queue()});
+$('clear').addEventListener('change',e=>{S.clear=e.target.checked;save();toast(S.clear?'PNGs will save with a transparent background.':'PNGs will save with a background and shadow.')});
+$('resetLight').addEventListener('click',()=>{S.az=DEF.az;S.el=DEF.el;S.shine=DEF.shine;sync();save();queueLight()});
+
+/* drag on the plate to move the light */
+let dragging=false;
+function lightFrom(e){const r=view.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy;
+  S.az=Math.round(((Math.atan2(-dy,dx)*180/Math.PI)+360)%360);
+  const dist=Math.min(1,Math.hypot(dx,dy)/(Math.min(r.width,r.height)*.55));S.el=Math.round(85-dist*75);
+  for(const k of['az','el']){$(k).value=S[k];$(k+'V').value=S[k]}queueLight()}
+view.addEventListener('pointerdown',e=>{dragging=true;view.classList.add('drag');view.setPointerCapture?.(e.pointerId);lightFrom(e)});
+view.addEventListener('pointermove',e=>{if(dragging)lightFrom(e)});
+const stop=()=>{if(!dragging)return;dragging=false;view.classList.remove('drag');save()};
+view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);
+
+let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3000)}
+
+/* ---------- loading: drop, choose, paste ---------- */
+function loadSrc(src,name){const i=new Image();i.onload=()=>{img=i;imgId++;$('meta').textContent=`${name}, ${i.naturalWidth}×${i.naturalHeight}`;draw()};i.onerror=()=>toast('Couldn\'t read that image.');i.src=src}
+function load(file){if(!file||(file.type&&!file.type.startsWith('image/')))return toast('That file isn\'t an image.');loadSrc(URL.createObjectURL(file),file.name||'Pasted photo')}
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+const hi=on=>{drop.classList.toggle('over',on);sheet.classList.toggle('over',on)};
+document.addEventListener('dragover',e=>{e.preventDefault();hi(true)});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)hi(false)});
+document.addEventListener('drop',e=>{e.preventDefault();hi(false);const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+const pbox=$('paste');
+document.addEventListener('paste',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const cd=e.clipboardData,inBox=!!e.target.closest?.('#paste');
+  const it=[...(cd?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  const f=it?it.getAsFile():cd?.files?.[0];
+  if(f){e.preventDefault();load(f);pbox.textContent='';pbox.blur();return}
+  if(inBox){e.preventDefault();const m=(cd?.getData('text/html')||'').match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
+    if(m){loadSrc(m[1],'Pasted photo');pbox.blur()}else toast('There\'s no photo on the clipboard.')}
+});
+pbox.addEventListener('input',()=>{pbox.textContent=''});
+pbox.addEventListener('drop',e=>e.preventDefault());
+$('pbtn').addEventListener('click',async()=>{
+  try{const items=await navigator.clipboard.read();
+    for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);load(new File([b],'Pasted photo',{type:ty}));return}}
+    toast('There\'s no photo on the clipboard.')}
+  catch(e){pbox.focus();toast('Press Ctrl/Cmd+V, or long-press the box and tap Paste.')}
+});
+
+/* ---------- saving ---------- */
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
+$('savePng').addEventListener('click',()=>{if(!H)return;const c=document.createElement('canvas');compose(c,S.clear);
+  c.toBlob(async b=>{
+    if(dl){try{await dl.save({filename:'metal-plate.png',data:b});toast('Saved metal-plate.png');return}catch(e){if(/declin|cancel|abort/i.test((e&&(e.code||e.message))||''))return}}
+    $('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png')});
+
+/* ---------- sample: a star badge ---------- */
+function sample(){
+  const c=document.createElement('canvas');c.width=600;c.height=600;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,600,600);g.strokeStyle='#000';g.fillStyle='#000';
+  g.lineWidth=22;g.beginPath();g.arc(300,300,250,0,Math.PI*2);g.stroke();
+  g.lineWidth=6;g.beginPath();g.arc(300,300,212,0,Math.PI*2);g.stroke();
+  g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?62:150;g.lineTo(300+Math.cos(a)*q,268+Math.sin(a)*q)}g.closePath();g.fill();
+  g.font='600 54px "Inter Tight","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.fillText('DARKROOM',300,478);
+  return c;
+}
+sync();img=sample();$('meta').textContent='Sample badge, upload your own to replace it';draw();
+}
+</script>
+
+<style>
+/* roomier layout, bigger controls, typed numbers */
+.win{width:min(1440px,100%)}
+main{padding-left:max(2vw,12px);padding-right:max(2vw,12px)}
+.work{grid-template-columns:minmax(0,1fr) 360px;column-gap:28px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+body{font-size:14px}
+.b{min-height:44px;padding:0 20px;font-size:12px}
+.chips .b{min-height:42px;padding:0 14px;font-size:11.5px}
+.tog label,.clr{min-height:46px;font-size:13.5px}
+.tog input,.clr input{width:18px;height:18px}
+.mid .b,.saves .b{min-height:54px;font-size:13px}
+.drop .b{min-height:46px}
+.paste{min-height:46px}
+.row{grid-template-columns:96px minmax(0,1fr) 86px;gap:10px;min-height:46px}
+.row input[type=number]{width:100%;height:38px;padding:0 8px 0 10px;text-align:left;background:var(--paper);border:1px solid #9c9b97;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);font:16px "IBM Plex Mono",monospace;color:var(--ink);-moz-appearance:textfield}
+.row input[type=number]::-webkit-inner-spin-button{opacity:.6;margin-left:10px;height:26px}
+.row input[type=number]:disabled{opacity:.5}
+nav{grid-template-columns:1fr auto auto!important}
+#snd{min-height:36px;padding:0 12px;font-size:10.5px}
+</style>
+<script>
+{
+/* type an exact number next to each slider */
+for(const n of document.querySelectorAll('.row input[type=number]')){
+  const r=document.getElementById(n.id.slice(0,-1));if(!r)continue;
+  n.min=r.min;n.max=r.max;n.step=r.step||1;n.value=r.value;n.disabled=r.disabled;
+  n.addEventListener('change',()=>{let v=Math.round(+n.value);if(!isFinite(v))v=+r.value;v=Math.max(+r.min,Math.min(+r.max,v));n.value=v;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()});
+  new MutationObserver(()=>{n.disabled=r.disabled}).observe(r,{attributes:true,attributeFilter:['disabled']});
+}
+/* soft, creamy click sounds */
+let on=true;try{on=localStorage.getItem('darkroomSound')!=='off'}catch(e){}
+const btn=document.getElementById('snd');
+const show=()=>{if(btn){btn.textContent=on?'Sound on':'Sound off';btn.setAttribute('aria-pressed',on)}};show();
+let ac=null,last=0;
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function noise(a,dur){const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=a.createBufferSource();s.buffer=b;return s}
+/* creamy mechanical keyboard: soft click, deep thock, gentle release */
+function burst(a,t,dur,type,freq,q,gain,dest){const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(f).connect(g).connect(dest);n.start(t);n.stop(t+dur+.01)}
+function tone(a,t,f0,f1,dur,gain,dest){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.01)}
+function key(kind){
+  if(!on)return;const a=ctx();if(!a)return;const t=a.currentTime+.001,j=.94+Math.random()*.12;
+  // creamy, thocky board: everything rounded off above ~2.4kHz
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.Q.value=.5;
+  const out=a.createGain();out.gain.value=1;out.connect(lp).connect(a.destination);
+  if(kind==='down'){
+    burst(a,t,.009,'bandpass',1700*j,.9,.16,out);          // soft top click
+    burst(a,t+.008,.045,'bandpass',780*j,1.1,.34,out);     // creamy bottom-out
+    tone(a,t+.008,190*j,105*j,.075,.22,out);               // deep thock body
+  }else if(kind==='up'){
+    burst(a,t,.014,'bandpass',1200*j,1,.09,out);
+    tone(a,t,260*j,170*j,.035,.06,out);
+  }else{
+    burst(a,t,.007,'bandpass',1900*j,1,.07,out);           // slider tick
+  }
+}
+function thock(soft){key(soft?'tick':'down')}
+const hit='button,.b,.tog label,.clr,summary,.sw,.drop,[role=tab]';
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('input[type=range],input[type=number],input[type=text],.paste'))return;if(e.target.closest(hit)){thock(false);held=1}},true);
+let held=null;
+document.addEventListener('pointerup',e=>{if(held){key('up');held=null}},true);
+document.addEventListener('pointercancel',()=>{held=null},true);
+document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))thock(false)},true);
+document.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest(hit))key('up')},true);
+document.addEventListener('input',e=>{if(e.target.type!=='range')return;const now=performance.now();if(now-last<45)return;last=now;thock(true)},true);
+if(btn)btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('darkroomSound',on?'on':'off')}catch(e){}show();if(on)thock(false)});
+}
+</script>
+</body>
+</html>

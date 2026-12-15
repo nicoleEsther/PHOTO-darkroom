@@ -1,6 +1,6 @@
 # Photo darkroom
 
-A website so that I can turn my sketches and photos into ASCII art and cross stitch patterns.
+A website so that I can turn my sketches and photos into ASCII art, cross stitch patterns and embossed metal plates.
 
 Live at https://nicoleesther.github.io/PHOTO-darkroom/
 
@@ -24,6 +24,16 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 - A colour key with stitch counts; tap a square to change a thread
 - Save the chart or the preview as `.png`, with or without a background
 
+## Metal darkroom
+
+`metal/index.html` presses a photo into a lit 3D metal plate.
+
+- Aluminium, steel, silver, gold, brass, copper, rose gold or gunmetal, with a brushed, polished or satin finish
+- Embossed (raised) or debossed (pressed in), as a smooth relief, a crisp stamp or engraved lines
+- Rounded, square-edge, coin or tag plates, with margin and bevel
+- Drag on the plate to move the light, or set its angle, height and shine
+- Save a `.png`, with or without a background
+
 ## Running it
 
-Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/` and the stitch page is at `/stitch/`.
+Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/` and the metal page is at `/metal/`.

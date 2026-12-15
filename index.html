@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f0eb">
 <title>Darkroom</title>
-<meta name="claude:search" content="Home page for Darkroom, two free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, and Stitch darkroom turns it into a counted cross stitch chart. Two large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
+<meta name="claude:search" content="Home page for Darkroom, three free tools that turn photos into art: Ascii darkroom turns a photo into ASCII text art, Stitch darkroom turns it into a counted cross stitch chart, and Metal darkroom presses it into an embossed metal plate. Three large boxes with live previews let you choose one. Quiet off-white studio look with grey bevelled panels and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -31,16 +31,17 @@ nav{position:relative;z-index:2;display:flex;justify-content:space-between;align
 <div id="deco" aria-hidden="true"></div>
 <nav>
   <div class="logo">PHOTO<i>darkroom</i></div>
-  <div class="box">2 tools · free · no sign-up</div>
+  <div class="box">3 tools · free · no sign-up</div>
 </nav>
 
 <style>
-main{position:relative;z-index:1;padding:clamp(16px,6vh,72px) max(3vw,16px) 64px;max-width:1120px;margin:auto}
+main{position:relative;z-index:1;padding:clamp(16px,6vh,72px) max(3vw,16px) 64px;max-width:1360px;margin:auto}
 h1{font:400 clamp(38px,6vw,64px)/1.02 "Instrument Serif",serif;text-align:center;margin:0 0 14px;color:#3a3a37}
 h1 i{font-style:italic}
 .lede{max-width:52ch;margin:0 auto clamp(28px,5vh,48px);text-align:center;font-size:14px}
-.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
-@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+@media(max-width:1000px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.pick{grid-template-columns:minmax(0,1fr)}}
 .card{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:clamp(16px,2.4vw,26px);background:var(--panel);border:1px solid var(--edge);box-shadow:0 1px 0 #fff inset,0 18px 40px -24px rgba(0,0,0,.35);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 1px 0 #fff inset,0 26px 46px -24px rgba(0,0,0,.42)}
 .shot{aspect-ratio:4/3;background:var(--paper);border:1px solid var(--edge);box-shadow:inset 0 2px 0 rgba(0,0,0,.05);display:grid;place-items:center;overflow:hidden}
@@ -55,8 +56,8 @@ h1 i{font-style:italic}
 footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
 </style>
 <main>
-  <h1>Photos, developed<br><i>in text or thread</i></h1>
-  <p class="lede">Pick a darkroom. Drop in a photo and turn it into ASCII art you can copy, or a cross stitch chart you can sew.</p>
+  <h1>Photos, developed<br><i>in text, thread or metal</i></h1>
+  <p class="lede">Pick a darkroom. Drop in a photo and turn it into ASCII art you can copy, a cross stitch chart you can sew, or a plate pressed into metal.</p>
 
   <div class="pick">
     <a class="card" id="toAscii" href="ascii/">
@@ -77,6 +78,15 @@ footer{text-align:center;color:var(--mute);font-size:11px;margin-top:40px}
       </div>
       <span class="go">Open cross stitch →</span>
     </a>
+    <a class="card" id="toMetal" href="metal/">
+      <div class="shot"><canvas id="artM" aria-label="Embossed metal preview"></canvas></div>
+      <div>
+        <h2>Metal <i>darkroom</i></h2>
+        <p>Press a picture into a metal plate, raised or stamped in, and drag to move the light across it.</p>
+        <ul><li>Aluminium, brass, gold</li><li>Brushed or polished</li><li>Coins and tags</li></ul>
+      </div>
+      <span class="go">Open metal →</span>
+    </a>
   </div>
   <footer>Everything runs in your browser. Your photos never leave your device.</footer>
 </main>
@@ -88,6 +98,7 @@ const $=id=>document.getElementById(id);
 if(!/github\.io$|localhost$/.test(location.hostname)&&location.protocol!=='file:'){
   $('toAscii').href='https://claude.ai/artifact/1FV6ny1TGXYhMauifLnK4m';
   $('toStitch').href='https://claude.ai/artifact/CmGn8pCp3PEJXmTTWGQWJ2';
+  $('toMetal').href='https://claude.ai/artifact/VbUpZgH8RGffisQ2qCBqDn';
 }
 function scene(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c}
 const ball=(g,x,y,r,a,b)=>{const gr=g.createRadialGradient(x-r*.4,y-r*.4,r*.05,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -139,8 +150,27 @@ function drawS(){
     leg(X+p,Y+c-p,X+c-p,Y+p,'#'+COL[k].slice(1).replace(/../g,h=>Math.round(parseInt(h,16)*.88).toString(16).padStart(2,'0')));
     leg(X+p,Y+p,X+c-p,Y+c-p,COL[k])}));
 }
-let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS()})});
-ro.observe($('shotA'));ro.observe($('artS'));
+/* Metal card: a star pressed into brushed aluminium */
+function drawM(){
+  const cv=$('artM'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(!W||!H)return;cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='#e9e8e4';g.fillRect(0,0,W,H);
+  const m=Math.min(W,H)*.1,pw=W-2*m,ph=H-2*m,rad=Math.min(pw,ph)*.08;
+  const plate=()=>{g.beginPath();g.roundRect?g.roundRect(m,m,pw,ph,rad):g.rect(m,m,pw,ph)};
+  const metal=()=>{const gr=g.createLinearGradient(0,m,0,m+ph);gr.addColorStop(0,'#d3d7dc');gr.addColorStop(.55,'#b7bcc3');gr.addColorStop(1,'#a2a8b0');return gr};
+  g.save();g.shadowColor='rgba(30,30,28,.35)';g.shadowBlur=W*.03;g.shadowOffsetX=W*.008;g.shadowOffsetY=W*.012;plate();g.fillStyle=metal();g.fill();g.restore();
+  g.save();plate();g.clip();let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let y=m;y<m+ph;y+=Math.max(1,dpr)){g.fillStyle=`rgba(${rnd()>.5?'255,255,255':'0,0,0'},${.03+rnd()*.05})`;g.fillRect(m,y,pw,Math.max(1,dpr))}
+  g.lineWidth=dpr*1.5;g.strokeStyle='rgba(255,255,255,.7)';plate();g.stroke();
+  const cx=W/2,cy=H/2+H*.02,R=Math.min(pw,ph)*.34,star=()=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.42:R;g.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}g.closePath()};
+  const d=Math.max(1.5,W*.006);
+  g.shadowBlur=d*1.2;g.shadowColor='rgba(255,255,255,.95)';g.shadowOffsetX=-d;g.shadowOffsetY=-d;star();g.fillStyle='#c4c9cf';g.fill();
+  g.shadowColor='rgba(20,24,30,.55)';g.shadowOffsetX=d;g.shadowOffsetY=d;star();g.fill();
+  g.shadowColor='transparent';star();g.fillStyle=metal();g.fill();
+  g.restore();
+}
+let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{fitA();drawS();drawM()})});
+ro.observe($('shotA'));ro.observe($('artS'));ro.observe($('artM'));
 document.fonts?.ready.then(fitA);
 
 /* faint background pieces: one in text, one in thread */
