@@ -124,7 +124,7 @@ main{position:relative;z-index:1;display:grid;place-items:center;padding:clamp(1
           <button class="b sv" id="savePng">Save .png</button>
           <button class="b" id="shuffle">Shuffle scatter</button>
         </div>
-        <label class="clr"><input type="checkbox" id="clear"> Transparent background (shapes only)</label>
+        <label class="clr"><input type="checkbox" id="clear"> <span id="clearTxt">Transparent background (shapes only)</span></label>
         <div>
           <p class="sub">Output size</p>
           <div class="sizes" id="sizes"></div>
@@ -172,8 +172,8 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
           <div id="shapeBox">
             <p class="sub">Shape</p>
             <div class="chips" id="shapes"></div>
-            <p class="sub">Layout</p>
-            <div class="chips" id="layouts"></div>
+            <div id="layoutBox"><p class="sub">Layout</p>
+            <div class="chips" id="layouts"></div></div>
           </div>
           <div id="plaidBox">
             <p class="sub">Plaid style</p>
@@ -183,19 +183,19 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
         <div>
           <h2>Arrange</h2>
           <div class="chips" id="dirs"></div>
-          <div class="row" style="margin-top:8px"><label for="angle">Angle</label><input type="range" id="angle" min="-90" max="90" value="0"><input type="number" id="angleV" aria-label="Angle, type a number"></div>
-          <div class="row"><label for="spacing">Spacing</label><input type="range" id="spacing" min="12" max="400" value="70"><input type="number" id="spacingV" aria-label="Spacing, type a number"></div>
+          <div class="row" id="angleRow" style="margin-top:8px"><label for="angle">Angle</label><input type="range" id="angle" min="-90" max="90" value="0"><input type="number" id="angleV" aria-label="Angle, type a number"></div>
+          <div class="row" id="spacingRow"><label for="spacing">Spacing</label><input type="range" id="spacing" min="12" max="400" value="70"><input type="number" id="spacingV" aria-label="Spacing, type a number"></div>
           <div class="row"><label for="size">Size</label><input type="range" id="size" min="4" max="300" value="22"><input type="number" id="sizeV" aria-label="Size, type a number"></div>
           <div class="row" id="rotRow"><label for="rot">Rotate</label><input type="range" id="rot" min="0" max="360" value="0"><input type="number" id="rotV" aria-label="Rotate, type a number"></div>
           <div class="row"><label for="opac">Opacity</label><input type="range" id="opac" min="5" max="100" value="100"><input type="number" id="opacV" aria-label="Opacity, type a number"></div>
           <div class="row" id="jitRow"><label for="jit">Randomness</label><input type="range" id="jit" min="0" max="100" value="0"><input type="number" id="jitV" aria-label="Randomness, type a number"></div>
-          <div class="tog" style="margin-top:6px"><label><input type="checkbox" id="two"> Alternate 2nd colour</label><label id="outlineLab"><input type="checkbox" id="outline"> Outline only</label></div>
+          <div class="tog" id="togRow" style="margin-top:6px"><label><input type="checkbox" id="two"> Alternate 2nd colour</label><label id="outlineLab"><input type="checkbox" id="outline"> Outline only</label></div>
         </div>
         <div>
           <h2>Colours</h2>
           <p class="sub" style="margin-top:0">Background</p><div class="pal" id="palBg"></div>
-          <p class="sub">Shapes and lines</p><div class="pal" id="palC1"></div>
-          <p class="sub">Second colour</p><div class="pal" id="palC2"></div>
+          <p class="sub" id="c1Txt">Shapes and lines</p><div class="pal" id="palC1"></div>
+          <div id="c2Box"><p class="sub">Second colour</p><div class="pal" id="palC2"></div></div>
         </div>
       </div>
       </div>
@@ -216,11 +216,11 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const TYPES=[{id:'shapes',name:'Shapes'},{id:'stripes',name:'Stripes'},{id:'plaid',name:'Plaid'},{id:'checks',name:'Checks'}];
+const TYPES=[{id:'shapes',name:'Shapes'},{id:'cutout',name:'Cut-out'},{id:'stripes',name:'Stripes'},{id:'plaid',name:'Plaid'},{id:'checks',name:'Checks'}];
 const SHAPES=[
   {id:'star',name:'Star'},{id:'heart',name:'Heart'},{id:'circle',name:'Dot'},{id:'sparkle',name:'Sparkle'},
   {id:'flower',name:'Flower'},{id:'moon',name:'Moon'},{id:'diamond',name:'Diamond'},{id:'clover',name:'Clover'},
-  {id:'plus',name:'Plus'},{id:'image',name:'Your image'}];
+  {id:'plus',name:'Plus'},{id:'cloud',name:'Cloud'},{id:'note',name:'Music note'},{id:'butterfly',name:'Butterfly'},{id:'image',name:'Your image'}];
 const LAYOUTS=[{id:'grid',name:'Grid'},{id:'brick',name:'Offset rows'},{id:'scatter',name:'Scattered'}];
 const PLAIDS=[{id:'gingham',name:'Gingham'},{id:'tartan',name:'Tartan'},{id:'window',name:'Windowpane'}];
 const DIRS=[{id:0,name:'Straight'},{id:45,name:'Diagonal ↘'},{id:-45,name:'Diagonal ↗'}];
@@ -231,6 +231,7 @@ const PRESETS=[
   {id:'diagstar',name:'Diagonal stars',v:{type:'shapes',shape:'star',layout:'grid',angle:45,spacing:96,size:18,rot:0,opac:100,jit:0,two:true,outline:false,bg:'#dfe9f3',c1:'#ffffff',c2:'#9fbfe0'}},
   {id:'polka',name:'Polka dots',v:{type:'shapes',shape:'circle',layout:'brick',angle:0,spacing:86,size:17,rot:0,opac:100,jit:0,two:false,outline:false,bg:'#f6f2d6',c1:'#f3b9c6',c2:'#ffffff'}},
   {id:'hearts',name:'Hearts',v:{type:'shapes',shape:'heart',layout:'brick',angle:0,spacing:100,size:20,rot:0,opac:100,jit:0,two:true,outline:false,bg:'#fbe3ea',c1:'#e57d97',c2:'#ffffff'}},
+  {id:'heartcut',name:'Heart cut-out',v:{type:'cutout',shape:'heart',size:230,rot:0,opac:100,clear:false,bg:'#f3b9c6',c1:'#ffffff',c2:'#ffffff',sizeId:'square',w:1080,h:1080}},
   {id:'gingham',name:'Gingham',v:{type:'plaid',plaid:'gingham',angle:0,spacing:80,size:40,opac:100,bg:'#ffffff',c1:'#f3b9c6',c2:'#ffffff'}},
   {id:'tartan',name:'Tartan',v:{type:'plaid',plaid:'tartan',angle:0,spacing:160,size:56,opac:100,bg:'#f6f2d6',c1:'#b23a48',c2:'#26415c'}},
   {id:'candy',name:'Candy stripes',v:{type:'stripes',angle:45,spacing:64,size:30,opac:100,two:false,bg:'#ffffff',c1:'#f3b9c6',c2:'#cfe3f3'}},
@@ -251,10 +252,15 @@ function path(g,id){
     case'heart':g.moveTo(0,.92);g.bezierCurveTo(-1.25,.05,-.92,-1.05,0,-.42);g.bezierCurveTo(.92,-1.05,1.25,.05,0,.92);g.closePath();break;
     case'sparkle':g.moveTo(0,-1);g.quadraticCurveTo(.13,-.13,1,0);g.quadraticCurveTo(.13,.13,0,1);g.quadraticCurveTo(-.13,.13,-1,0);g.quadraticCurveTo(-.13,-.13,0,-1);g.closePath();break;
     case'flower':for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,x=Math.cos(a)*.6,y=Math.sin(a)*.6;g.moveTo(x+.4,y);g.arc(x,y,.4,0,Math.PI*2)}break;
-    case'moon':g.arc(0,0,1,0,Math.PI*2);g.moveTo(.42+.85,-.22);g.arc(.42,-.22,.85,0,Math.PI*2,true);break;
+    case'moon':{const bx=.42,by=-.22,rb=.85,d=Math.hypot(bx,by),ux=bx/d,uy=by/d,l=(1-rb*rb+d*d)/(2*d),hh=Math.sqrt(1-l*l);
+      const p1=[l*ux-hh*uy,l*uy+hh*ux],p2=[l*ux+hh*uy,l*uy-hh*ux],A=q=>Math.atan2(q[1],q[0]),B=q=>Math.atan2(q[1]-by,q[0]-bx);
+      g.moveTo(p1[0],p1[1]);g.arc(0,0,1,A(p1),A(p2),false);g.arc(bx,by,rb,B(p2),B(p1),true);g.closePath();break}
     case'diamond':g.moveTo(0,-1);g.lineTo(.66,0);g.lineTo(0,1);g.lineTo(-.66,0);g.closePath();break;
     case'clover':for(const[x,y]of[[.42,0],[-.42,0],[0,.42],[0,-.42]]){g.moveTo(x+.44,y);g.arc(x,y,.44,0,Math.PI*2)}break;
     case'plus':g.rect(-.28,-1,.56,2);g.rect(-1,-.28,2,.56);break;
+    case'cloud':for(const[x,y,r]of[[-.52,.12,.4],[-.05,-.22,.56],[.5,.02,.44],[.86,.3,.26],[-.86,.32,.26]]){g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}g.moveTo(-.86,.3);g.rect(-.86,.18,1.72,.38);break;
+    case'note':g.ellipse(-.24,.62,.37,.27,-.45,0,Math.PI*2);g.moveTo(.04,.6);g.rect(.04,-.98,.13,1.58);g.moveTo(.17,-.98);g.bezierCurveTo(.32,-.62,.82,-.6,.62,-.1);g.bezierCurveTo(.6,-.42,.36,-.52,.17,-.58);g.closePath();break;
+    case'butterfly':for(const sx of[-1,1]){g.moveTo(sx*.95,-.3);g.ellipse(sx*.5,-.32,.46,.4,sx*-.5,0,Math.PI*2);g.moveTo(sx*.72,.42);g.ellipse(sx*.38,.42,.34,.3,sx*.5,0,Math.PI*2)}g.moveTo(.08,0);g.ellipse(0,0,.08,.62,0,0,Math.PI*2);break;
     default:g.arc(0,0,1,0,Math.PI*2);
   }
 }
@@ -266,8 +272,20 @@ function draw(g,W,H){
   const k=Math.min(W,H)/1080,sp=Math.max(4,S.spacing*k),sz=Math.max(1,(S.size??20)*k),cx=W/2,cy=H/2,R=Math.hypot(W,H)/2+sp*2;
   const an=(S.angle||0)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an);
   g.clearRect(0,0,W,H);
-  if(!S.clear){g.fillStyle=S.bg;g.fillRect(0,0,W,H)}
+  if(!S.clear||S.type==='cutout'){if(S.type!=='cutout'||!S.clear){g.fillStyle=S.bg;g.fillRect(0,0,W,H)}}
   g.globalAlpha=S.opac/100;
+  if(S.type==='cutout'){
+    // one big shape in the middle, filled in, or punched right through when the background is kept and "clear" is on
+    const s=Math.min(W,H)*(S.size??230)/600,hole=!!S.clear;
+    if(hole){g.globalAlpha=1;g.fillStyle=S.bg;g.fillRect(0,0,W,H)}
+    g.save();g.translate(cx,cy);g.rotate((S.rot||0)*Math.PI/180);
+    if(hole){g.globalCompositeOperation='destination-out';g.globalAlpha=1}
+    if(S.shape==='image'&&shapeImg){const iw=shapeImg.naturalWidth||shapeImg.width,ih=shapeImg.naturalHeight||shapeImg.height,f=2*s/Math.max(iw,ih);
+      const t=document.createElement('canvas');t.width=Math.max(1,Math.round(iw*f));t.height=Math.max(1,Math.round(ih*f));const tg=t.getContext('2d');
+      tg.drawImage(shapeImg,0,0,t.width,t.height);tg.globalCompositeOperation='source-in';tg.fillStyle=S.c1;tg.fillRect(0,0,t.width,t.height);g.drawImage(t,-t.width/2,-t.height/2)}
+    else{g.scale(s,s);path(g,S.shape==='image'?'heart':S.shape);g.fillStyle=S.c1;g.fill()}
+    g.restore();g.globalAlpha=1;return;
+  }
   if(S.type==='shapes'){
     const n=Math.ceil(R/sp)+1,jit=S.jit/100,scat=S.layout==='scatter',lw=.16;
     for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
@@ -281,7 +299,7 @@ function draw(g,W,H){
       if(S.shape==='image'&&shapeImg){const iw=shapeImg.naturalWidth||shapeImg.width,ih=shapeImg.naturalHeight||shapeImg.height,f=2*s/Math.max(iw,ih);g.drawImage(shapeImg,-iw*f/2,-ih*f/2,iw*f,ih*f)}
       else{g.scale(s,s);path(g,S.shape==='image'?'star':S.shape);
         if(S.outline){g.lineWidth=lw;g.lineJoin='round';g.strokeStyle=col;g.stroke()}
-        else{g.fillStyle=col;g.fill(S.shape==='moon'?'evenodd':'nonzero');
+        else{g.fillStyle=col;g.fill();
           if(S.shape==='flower'){g.beginPath();g.arc(0,0,.3,0,Math.PI*2);g.fillStyle=col===S.c2?S.c1:S.c2;g.fill()}}}
       g.restore()}
   }else{
@@ -314,7 +332,7 @@ function render(){
   pv.width=Math.round(W*s);pv.height=Math.round(H*s);pv.style.width=(pv.width/dpr)+'px';
   const g=pv.getContext('2d');g.setTransform(s,0,0,s,0,0);draw(g,W,H);
   $('dimTxt').textContent=`${W} × ${H} px`;$('dims').textContent=`${W}×${H}`;
-  $('capTxt').textContent=`${(TYPES.find(t=>t.id===S.type)||{}).name}${S.type==='shapes'?' · '+(SHAPES.find(t=>t.id===S.shape)||{}).name.toLowerCase():''}${S.type==='plaid'?' · '+(PLAIDS.find(t=>t.id===S.plaid)||{}).name.toLowerCase():''}`;
+  $('capTxt').textContent=`${(TYPES.find(t=>t.id===S.type)||{}).name}${S.type==='shapes'||S.type==='cutout'?' · '+(SHAPES.find(t=>t.id===S.shape)||{}).name.toLowerCase():''}${S.type==='plaid'?' · '+(PLAIDS.find(t=>t.id===S.plaid)||{}).name.toLowerCase():''}`;
 }
 let raf=0;const queue=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAnimationFrame(render)});ro.observe(sheet);
@@ -336,9 +354,12 @@ function sync(){
   for(const k of['two','outline','clear'])$(k).checked=!!S[k];
   palette('palBg','bg');palette('palC1','c1');palette('palC2','c2');
   $('ow').value=S.w;$('oh').value=S.h;
-  const sh=S.type==='shapes';
-  $('shapeBox').classList.toggle('hide',!sh);$('plaidBox').classList.toggle('hide',S.type!=='plaid');
-  $('rotRow').classList.toggle('hide',!sh);$('jitRow').classList.toggle('hide',!sh);$('outlineLab').classList.toggle('hide',!sh);
+  const sh=S.type==='shapes',cut=S.type==='cutout';
+  $('shapeBox').classList.toggle('hide',!(sh||cut));$('layoutBox').classList.toggle('hide',cut);
+  for(const id of['dirs','angleRow','spacingRow','togRow'])$(id).classList.toggle('hide',cut);
+  $('clearTxt').textContent=cut?'Cut the shape out (see-through hole)':'Transparent background (shapes only)';
+  $('c1Txt').textContent=cut?'Shape':'Shapes and lines';$('c2Box').classList.toggle('hide',cut);$('plaidBox').classList.toggle('hide',S.type!=='plaid');
+  $('rotRow').classList.toggle('hide',!(sh||cut));$('jitRow').classList.toggle('hide',!sh);$('outlineLab').classList.toggle('hide',!sh);
   $('shuffle').classList.toggle('hide',!(sh&&(S.layout==='scatter'||S.jit>0)));
   $('size').disabled=S.type==='checks';
 }
