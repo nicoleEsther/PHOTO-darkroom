@@ -164,6 +164,7 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
           <div class="chips" id="pens"></div>
           <div class="row" style="margin-top:10px"><label for="size">Size</label><input type="range" id="size" min="2" max="80" value="14"><input type="number" id="sizeV" aria-label="Size, type a number"></div>
           <div class="row"><label for="opac">Opacity</label><input type="range" id="opac" min="10" max="100" value="100"><input type="number" id="opacV" aria-label="Opacity, type a number"></div>
+          <div class="row"><label for="stab" title="Smooths out wobbly lines. Higher is smoother but trails behind more">Smoothing</label><input type="range" id="stab" min="0" max="100" value="35"><input type="number" id="stabV" aria-label="Smoothing, type a number"></div>
         </div>
         <div>
           <h2>Mirror</h2>
@@ -205,7 +206,7 @@ const SYMS=[{id:'none',name:'Free'},{id:'x',name:'Mirror ↔'},{id:'y',name:'Mir
 const PAGES=[{id:'a5',name:'A5',w:1240,h:1748},{id:'a4',name:'A4',w:1754,h:2480},{id:'sq',name:'Square',w:1600,h:1600},{id:'phone',name:'Phone',w:1080,h:1920},{id:'post',name:'Post 4:5',w:1080,h:1350}];
 const PINK=['#d9406a','#e86aa8','#c06bd6','#8f8ee8','#6f9fe0','#2f2c34','#1f1f1f','#7a5b3a','#e2b23a','#ffffff'];
 const PAPER=['#f7b6d4','#fbe3a6','#ffffff','#f6efe2','#d9d6f5','#dce8fb','#e3f0e3','#f0d2dc','#2d2a40','#1f1f1f'];
-const DEF={pen:'outline',size:16,opac:100,ink:'#d9406a',paper:'#f7b6d4',sym:'corners',page:'a5',clear:false,guides:true,trace:30};
+const DEF={pen:'outline',size:16,opac:100,stab:35,ink:'#d9406a',paper:'#f7b6d4',sym:'corners',page:'a5',clear:false,guides:true,trace:30};
 const S={...DEF};
 try{const sv=JSON.parse(localStorage.getItem('borderDarkroom')||'null');if(sv)Object.assign(S,sv)}catch(e){}
 const save=()=>{try{localStorage.setItem('borderDarkroom',JSON.stringify(S))}catch(e){}};
@@ -278,10 +279,14 @@ function paintNow(){
 function at(e){const r=pv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,performance.now()]}
 pv.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pv.setPointerCapture(e.pointerId);
   if(usingSample){usingSample=false;strokes=[];redo=[];rebuild();$('meta').textContent='Your drawing'}
-  cur={pen:S.pen,size:S.size,opac:S.opac,ink:S.ink,sym:S.sym,seed:(Math.random()*1e9)|0,pts:[at(e)]};paint()});
+  const p0=at(e);sm={x:p0[0],y:p0[1],raw:p0};
+  cur={pen:S.pen,size:S.size,opac:S.opac,ink:S.ink,sym:S.sym,seed:(Math.random()*1e9)|0,pts:[p0]};paint()});
 pv.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  for(const ev of evs){const p=at(ev),l=cur.pts[cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>=1.5)cur.pts.push(p)}paint()});
-function end(){if(!cur)return;const st=cur;cur=null;st.pts=st.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,Math.round(p[2])]);
+  for(const ev of evs){const p=at(ev);sm.raw=p;const k=stabK();sm.x+=(p[0]-sm.x)*(1-k);sm.y+=(p[1]-sm.y)*(1-k);
+    const l=cur.pts[cur.pts.length-1];if(Math.hypot(sm.x-l[0],sm.y-l[1])>=1.5)cur.pts.push([sm.x,sm.y,p[2]])}paint()});
+/* stabiliser: the line trails the pointer a little and irons out wobbles; 0 = off */
+let sm=null;const stabK=()=>Math.min(.94,Math.pow(S.stab/100,.7)*.94);
+function end(){if(!cur)return;if(sm&&S.stab>0){const[rx,ry,rt]=sm.raw;for(let i=1;i<=6;i++){const u=i/6,x=sm.x+(rx-sm.x)*u,y=sm.y+(ry-sm.y)*u,l=cur.pts[cur.pts.length-1];if(Math.hypot(x-l[0],y-l[1])>=1.5)cur.pts.push([x,y,rt])}}sm=null;const st=cur;cur=null;st.pts=st.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,Math.round(p[2])]);
   strokes.push(st);redo=[];draw(base.getContext('2d'),st);paint();keep()}
 pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);pv.addEventListener('lostpointercapture',end);
 function undo(){if(!strokes.length)return;redo.push(strokes.pop());rebuild();keep()}
@@ -315,7 +320,7 @@ function loadStart(){let saved=null;try{saved=JSON.parse(localStorage.getItem('b
 /* ---------- controls ---------- */
 const chip=(o,key)=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${String(S[key])===String(o.id)}">${o.name}</button>`;
 const ROWS={pens:[PENS,'pen'],syms:[SYMS,'sym'],pages:[PAGES,'page']};
-const NUMS=['size','opac','trace'];
+const NUMS=['size','opac','stab','trace'];
 function palette(el,key,list){
   $(el).innerHTML=list.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${S[key].toLowerCase()===c}"></button>`).join('')
     +`<label title="Pick any colour" style="background:${list.includes(S[key].toLowerCase())?'var(--paper)':S[key]}">+<input type="color" value="${S[key]}" aria-label="Pick any colour"></label>`;
