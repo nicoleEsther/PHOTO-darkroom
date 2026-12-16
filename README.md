@@ -54,6 +54,10 @@ Live at https://nicoleesther.github.io/PHOTO-darkroom/
 - Threshold, gap closing and filling of enclosed shapes, so line drawings become solid silhouettes
 - Any spray, background and silhouette colours; save a `.png`, with or without a background
 
+## Border darkroom
+
+`border/index.html` is a drawing page for collage and junk journal frames. Draw with a fine pen, marker, brush, pencil, outline pen, spray, dots or stars, and every stroke is mirrored left and right, up and down, into all four corners, or as a kaleidoscope. Pick ink and paper colours and an A5, A4, square, phone or post page, trace over your own picture, undo and redo, and save a PNG with or without the paper.
+
 ## Running it
 
-Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/`, the metal page is at `/metal/`, the pattern page is at `/pattern/` and the spray page is at `/spray/`.
+Each page is a single HTML file with no build step. With GitHub Pages on, the home page is at the root and lets you pick a tool: the ASCII page is at `/ascii/`, the stitch page is at `/stitch/`, the metal page is at `/metal/`, the pattern page is at `/pattern/` the spray page is at `/spray/` and the border page is at `/border/`.
