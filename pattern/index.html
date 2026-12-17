@@ -194,6 +194,14 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
           <div class="tog" id="togRow" style="margin-top:6px"><label><input type="checkbox" id="two"> Alternate 2nd colour</label><label id="outlineLab"><input type="checkbox" id="outline"> Outline only</label></div>
         </div>
         <div>
+          <h2>Effects</h2>
+          <div class="row"><label for="blur">Blur</label><input type="range" id="blur" min="0" max="60" value="0"><input type="number" id="blurV" aria-label="Blur, type a number"></div>
+          <div class="row"><label for="glow">Glow</label><input type="range" id="glow" min="0" max="100" value="0"><input type="number" id="glowV" aria-label="Glow, type a number"></div>
+          <div class="row"><label for="grain">Grain</label><input type="range" id="grain" min="0" max="100" value="0"><input type="number" id="grainV" aria-label="Grain, type a number"></div>
+          <div class="row"><label for="vign">Vignette</label><input type="range" id="vign" min="0" max="100" value="0"><input type="number" id="vignV" aria-label="Vignette, type a number"></div>
+          <div class="chips" style="margin-top:8px"><button type="button" class="b" id="fxOff">No effects</button></div>
+        </div>
+        <div>
           <h2>Colours</h2>
           <p class="sub" style="margin-top:0">Background</p><div class="pal" id="palBg"></div>
           <p class="sub" id="c1Txt">Shapes and lines</p><div class="pal" id="palC1"></div>
@@ -322,13 +330,41 @@ function draw(g,W,H){
   g.globalAlpha=1;
 }
 
+/* ---------- effects: blur, glow, grain, vignette (sizes in output px, scaled by s) ---------- */
+const FX=['blur','glow','grain','vign'];
+const canFilter=(()=>{try{const g=document.createElement('canvas').getContext('2d');g.filter='blur(2px)';return g.filter==='blur(2px)'}catch(e){return false}})();
+function blurred(src,r){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  if(r<.3){g.drawImage(src,0,0);return c}
+  if(canFilter){const p=Math.ceil(r*3);// pad with stretched edges so the sides don't fade to see-through
+    const t=document.createElement('canvas');t.width=w+2*p;t.height=h+2*p;const tg=t.getContext('2d');
+    tg.drawImage(src,p,p);tg.drawImage(src,0,0,1,h,0,p,p,h);tg.drawImage(src,w-1,0,1,h,w+p,p,p,h);tg.drawImage(t,0,p,t.width,1,0,0,t.width,p);tg.drawImage(t,0,p+h-1,t.width,1,0,p+h,t.width,p);
+    g.filter=`blur(${r}px)`;g.drawImage(t,-p,-p);g.filter='none';return c}
+  // Safari fallback: shrink then grow, smoothing does the blur
+  const k=Math.max(1,r/2),sw=Math.max(1,Math.round(w/k)),sh=Math.max(1,Math.round(h/k)),t=document.createElement('canvas');t.width=sw;t.height=sh;const tg=t.getContext('2d');
+  tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,sw,sh);g.imageSmoothingQuality='high';g.drawImage(t,0,0,w,h);return c}
+let noise=null;
+function noiseTile(){if(noise)return noise;const N=256;noise=document.createElement('canvas');noise.width=noise.height=N;const g=noise.getContext('2d'),d=g.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const v=Math.random()*255|0;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}g.putImageData(d,0,0);return noise}
+function fx(c,s){
+  const B=S.blur||0,G=S.glow||0,N=S.grain||0,V=S.vign||0;if(!B&&!G&&!N&&!V)return;
+  const g=c.getContext('2d'),w=c.width,h=c.height,k=s*Math.max(S.w,S.h)/1080;g.setTransform(1,0,0,1,0,0);
+  if(B){const b=blurred(c,B*k);g.clearRect(0,0,w,h);g.drawImage(b,0,0)}
+  if(G){const b=blurred(c,(10+G*.5)*k);g.save();g.globalCompositeOperation='screen';g.globalAlpha=G/220;g.drawImage(b,0,0);g.restore()}
+  const keep=(N||V)?(()=>{const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);return m})():null;
+  if(V){g.save();const r=Math.hypot(w,h)/2,gr=g.createRadialGradient(w/2,h/2,r*(.62-V*.002),w/2,h/2,r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,`rgba(0,0,0,${V/900})`);gr.addColorStop(1,`rgba(0,0,0,${V/300})`);
+    g.globalCompositeOperation='multiply';g.fillStyle=gr;g.fillRect(0,0,w,h);g.restore()}
+  if(N){g.save();g.globalCompositeOperation='overlay';g.globalAlpha=N/220;const pt=g.createPattern(noiseTile(),'repeat');const z=Math.max(.5,k);pt.setTransform&&pt.setTransform(new DOMMatrix([z,0,0,z,0,0]));g.fillStyle=pt;g.fillRect(0,0,w,h);g.restore()}
+  if(keep){g.save();g.globalCompositeOperation='destination-in';g.drawImage(keep,0,0);g.restore()}// effects stay inside the art when the background is see-through
+}
+function paint(c,W,H,s){const g=c.getContext('2d');g.setTransform(s,0,0,s,0,0);draw(g,W,H);fx(c,s)}
+
 /* ---------- preview ---------- */
 function render(){
   const W=S.w,H=S.h,box=sheet.getBoundingClientRect(),dpr=devicePixelRatio||1;
   const maxW=Math.max(200,box.width-40)*dpr,maxH=Math.min(innerHeight*.72,780)*dpr;
   const s=Math.min(1,maxW/W,maxH/H);
   pv.width=Math.round(W*s);pv.height=Math.round(H*s);pv.style.width=(pv.width/dpr)+'px';
-  const g=pv.getContext('2d');g.setTransform(s,0,0,s,0,0);draw(g,W,H);
+  paint(pv,W,H,s);
   $('dimTxt').textContent=`${W} × ${H} px`;$('dims').textContent=`${W}×${H}`;
   $('capTxt').textContent=`${(TYPES.find(t=>t.id===S.type)||{}).name}${S.type==='shapes'||S.type==='cutout'?' · '+(SHAPES.find(t=>t.id===S.shape)||{}).name.toLowerCase():''}${S.type==='plaid'?' · '+(PLAIDS.find(t=>t.id===S.plaid)||{}).name.toLowerCase():''}`;
 }
@@ -338,7 +374,7 @@ let rr=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rr);rr=requestAni
 /* ---------- controls ---------- */
 const chip=(o,key,icon)=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${String(S[key])===String(o.id)}">${icon&&SHP[o.id]?`<img src="${SHP[o.id].src}" alt="" aria-hidden="true" class="shi">`:''}${o.name}</button>`;
 const ROWS={types:[TYPES,'type'],shapes:[SHAPES,'shape',1],layouts:[LAYOUTS,'layout'],plaids:[PLAIDS,'plaid'],dirs:[DIRS,'angle'],sizes:[SIZES,'sizeId']};
-const NUMS=['angle','spacing','size','rot','opac','jit'];
+const NUMS=['angle','spacing','size','rot','opac','jit',...FX];
 function palette(el,key){
   $(el).innerHTML=PAL.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${S[key].toLowerCase()===c}"></button>`).join('')
     +`<label title="Pick any colour" style="background:${PAL.includes(S[key].toLowerCase())?'var(--paper)':S[key]}">+<input type="color" value="${S[key]}" aria-label="Pick any colour"></label>`;
@@ -376,6 +412,7 @@ for(const[el,key]of[['palBg','bg'],['palC1','c1'],['palC2','c2']]){
 }
 const setWH=()=>{const w=Math.max(64,Math.min(6000,Math.round(+$('ow').value||S.w))),h=Math.max(64,Math.min(6000,Math.round(+$('oh').value||S.h)));S.w=w;S.h=h;S.sizeId='custom';sync();save();queue()};
 $('ow').addEventListener('change',setWH);$('oh').addEventListener('change',setWH);
+$('fxOff').addEventListener('click',()=>{for(const k of FX)S[k]=0;sync();save();queue()});
 $('shuffle').addEventListener('click',()=>{S.seed=(S.seed||1)+1;save();queue()});
 
 let t;function toast(m){$('toast').textContent=m;clearTimeout(t);t=setTimeout(()=>$('toast').textContent='',3200)}
@@ -414,7 +451,7 @@ $('pbtn').addEventListener('click',async()=>{
 let dl=null;
 if(window.claude?.use)window.claude.use('downloads').then(x=>dl=x).catch(()=>{});
 $('savePng').addEventListener('click',()=>{
-  const c=document.createElement('canvas');c.width=S.w;c.height=S.h;draw(c.getContext('2d'),S.w,S.h);
+  const c=document.createElement('canvas');c.width=S.w;c.height=S.h;paint(c,S.w,S.h,1);
   c.toBlob(async b=>{
     if(!b)return toast('That size is too big for this browser. Try a smaller one.');
     const name=`pattern-${S.w}x${S.h}.png`;
