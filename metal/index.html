@@ -7,7 +7,7 @@
 <title>Emboss darkroom</title>
 <meta name="claude:search" content="A photo to cross stitch pattern maker. Drag, choose or paste an image and it becomes a counted cross stitch chart: a stitched preview on Aida fabric, a symbol chart with a bold line every 10 stitches, and a colour key with stitch counts. Set the width in stitches (slide or type a number), the number of thread colours, Aida count, dithering and unstitched light areas, recolour any thread, creamy mechanical keyboard sounds you can switch off, and save the chart or preview as PNG, with or without a background. Quiet off-white studio look with grey bevelled monospace buttons and a thin serif heading.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Crimson+Pro:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Pinyon+Script&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Crimson+Pro:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Pinyon+Script&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f0eb;--ink:#2a2a28;--mute:#77756f;--panel:#d6d5d1;--edge:#a6a5a0;--btn:#dcdbd7;--paper:#f8f7f3;--blue:#dfe5ea;--aida:#f3efe6}
 *{box-sizing:border-box;min-width:0}
@@ -189,6 +189,7 @@ dialog::backdrop{background:rgba(242,240,235,.75)}
           <h2>Plate</h2>
           <div class="chips" id="shapes"></div>
           <div class="row" style="margin-top:8px"><label for="margin">Margin</label><input type="range" id="margin" min="0" max="30" value="10"><input type="number" id="marginV" aria-label="Margin, type a number"></div>
+          <div class="row"><label for="corners">Corners</label><input type="range" id="corners" min="0" max="100" value="0"><input type="number" id="cornersV" aria-label="Corners, type a number"></div>
           <div class="row"><label for="bevel">Edge</label><input type="range" id="bevel" min="0" max="12" value="3"><input type="number" id="bevelV" aria-label="Edge, type a number"></div>
         </div>
       </div>
@@ -240,10 +241,10 @@ const TONES=[{id:'grey',name:'Grey',b:[124,124,124]},{id:'dark',name:'Dark',b:[5
 const PROFILES=[{id:'die',name:'Die (flat top)'},{id:'pillow',name:'Pillow (rounded)'}];
 const STYLES=[{id:'emboss',name:'Embossed (raised)'},{id:'deboss',name:'Debossed (pressed in)'}];
 const MODES=[{id:'shape',name:'Shapes (crisp edges)'},{id:'photo',name:'Photo (soft relief)'}];
-const SHAPES=[{id:'round',name:'Rounded card'},{id:'rect',name:'Square edge'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
-const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'polished',style:'emboss',mode:'shape',depth:50,round:10,thr:30,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'round',margin:10,bevel:3,clear:false,mat:'sheet'};
+const SHAPES=[{id:'rect',name:'Sheet'},{id:'circle',name:'Coin'},{id:'tag',name:'Tag'}];
+const DEF={look:'plate',tone:'grey',profile:'die',mat:'aluminium',finish:'polished',style:'emboss',mode:'shape',depth:50,round:10,thr:30,detail:1100,invert:false,shadows:true,el:34,az:135,tilt:true,shape:'rect',corners:0,margin:10,bevel:1,clear:false,mat:'sheet'};
 const S={...DEF};
-try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv){Object.assign(S,sv);if(!sv.v3){S.finish='polished';S.v3=1}if(!sv.v4){S.bevel=3;S.v4=1}if(!sv.v5){S.mat='sheet';S.v5=1}if(['white','cream','blush','kraft','black'].includes(S.mat))S.mat='pwhitef';if(!ALL.find(m=>m.id===S.mat))S.mat='sheet';}else{S.v3=1;S.v4=1;S.v5=1;if(innerWidth<600)S.detail=800}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('metalDarkroom2')||'null');if(sv){Object.assign(S,sv);if(!sv.v3){S.finish='polished';S.v3=1}if(!sv.v4){S.bevel=3;S.v4=1}if(!sv.v5){S.mat='sheet';S.v5=1}if(!sv.v6){S.corners=0;S.bevel=Math.min(S.bevel??1,1);if(S.shape==='round')S.shape='rect';S.v6=1}if(['white','cream','blush','kraft','black'].includes(S.mat))S.mat='pwhitef';if(!ALL.find(m=>m.id===S.mat))S.mat='sheet';}else{S.v3=1;S.v4=1;S.v5=1;S.v6=1;if(innerWidth<600)S.detail=800}}catch(e){}
 const save=()=>{try{localStorage.setItem('metalDarkroom2',JSON.stringify(S))}catch(e){}};
 const cv=$('plate'),sheet=$('sheet');
 let img=null,imgId=0,H=null,hKey='';
@@ -277,8 +278,8 @@ const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(
 function shapePath(g,sh,W,Hh){
   g.beginPath();
   if(sh==='circle')g.arc(W/2,Hh/2,Math.min(W,Hh)/2-2,0,Math.PI*2);
-  else if(sh==='rect')g.rect(1,1,W-2,Hh-2);
-  else{const r=Math.min(W,Hh)*(sh==='tag'?.12:.07);g.roundRect?g.roundRect(2,2,W-4,Hh-4,r):g.rect(2,2,W-4,Hh-4);
+  else{// sharp, straight paper edges unless Corners is turned up
+    const r=Math.min(W,Hh)*.5*(S.corners||0)/100;if(r>.5&&g.roundRect)g.roundRect(0,0,W,Hh,r);else g.rect(0,0,W,Hh);
     if(sh==='tag'){const hr=Math.min(W,Hh)*.045;g.moveTo(W*.075+hr,Hh/2);g.arc(W*.075,Hh/2,hr,0,Math.PI*2,true)}}
 }
 function heights(){
@@ -287,7 +288,7 @@ function heights(){
   const chrome=S.look==='chrome';
   if(chrome){if(ar>=1){PH=D;PW=Math.round(D/ar)}else{PW=D;PH=Math.round(D*ar)}}
   else if(S.shape==='tag')PW=Math.round(PW*1.12);
-  const key=[imgId,PW,PH,S.look,S.profile,S.shape,S.mode,S.style,S.round,S.thr,S.invert,S.margin,S.bevel].join('|');
+  const key=[imgId,PW,PH,S.look,S.profile,S.shape,S.mode,S.style,S.round,S.thr,S.invert,S.margin,S.bevel,S.corners].join('|');
   if(key===hKey&&H)return false;
   const N=PW*PH,sc=Math.max(PW,PH)/1000;
   const mc=document.createElement('canvas');mc.width=PW;mc.height=PH;const mg=mc.getContext('2d',{willReadFrequently:true});
@@ -317,7 +318,7 @@ function heights(){
   }
   // plate edge: a rounded bevel measured in from the outline
   // a thin sheet: only a narrow rolled edge, not a thick slab
-  let P=M;if(!chrome){const dE=edt(i=>M[i]<.5,PW,PH),bw=Math.max(1.2,S.bevel*sc*.45);P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=ss(0,bw,dE[i])*Math.min(1,M[i]*1.5)}
+  let P=M;if(!chrome){const dE=edt(i=>M[i]<.5,PW,PH);for(let y=0,i=0;y<PH;y++)for(let x=0;x<PW;x++,i++)dE[i]=Math.min(dE[i],x+.5,y+.5,PW-x-.5,PH-y-.5);const bw=Math.max(1.2,S.bevel*sc*.45);P=new Float32Array(N);for(let i=0;i<N;i++)P[i]=ss(0,bw,dE[i])*Math.min(1,M[i]*1.5)}
   // thin metal stretches around a pressed shape and is never perfectly flat
   let soft=null,wave=null;
   if(!chrome){soft=blur(A,PW,PH,16*sc);
@@ -501,12 +502,12 @@ function setTilt(x,y){ttx=Math.max(-1,Math.min(1,x));tty=Math.max(-1,Math.min(1,
 const sw=o=>o.th?`<i style="background:url(${o.th}) center/cover"></i>`:`<i style="background:linear-gradient(135deg,rgb(${(o.s||o.b).map(v=>Math.round(Math.min(255,v*.95+20)))}),rgb(${o.b}) 55%,rgb(${o.b.map(v=>Math.round(v*.62))}))"></i>`;
 const chipRow=(el,list,key,swatch,dis)=>{$(el).innerHTML=list.map(o=>`<button type="button" class="b" data-v="${o.id}" aria-pressed="${S[key]===o.id}"${dis?' disabled':''}>${swatch?sw(o):''}${o.name}</button>`).join('')};
 const ROWS={looks:[LOOKS,'look'],tones:[TONES,'tone',1],profiles:[PROFILES,'profile'],photos:[PHOTOS,'mat',1],cards:[CARDS,'mat',1],styles:[STYLES,'style'],modes:[MODES,'mode'],shapes:[SHAPES,'shape']};
-const NUMS=['depth','round','thr','detail','el','az','margin','bevel'],LIGHTS=['depth','el','az'];
+const NUMS=['depth','round','thr','detail','el','az','margin','bevel','corners'],LIGHTS=['depth','el','az'];
 function sync(){
   const card=!!(ALL.find(m=>m.id===S.mat)||{}).card;
   const ch=S.look==='chrome';
   for(const id in ROWS){const [l,k,s]=ROWS[id];chipRow(id,l,k,s,(id==='finishes'&&(card||!!(ALL.find(m=>m.id===S.mat)||{}).photo))||(ch&&(id==='photos'||id==='metals'||id==='cards'||id==='finishes'||id==='shapes'))||(!ch&&id==='tones'))}
-  $('margin').disabled=false;$('bevel').disabled=ch;
+  $('margin').disabled=false;$('bevel').disabled=ch;$('corners').disabled=ch||S.shape==='circle';
   for(const k of NUMS){$(k).value=S[k];$(k+'V').value=S[k]}
   for(const k of['invert','shadows','tilt','clear'])$(k).checked=S[k];
   $('thr').disabled=S.mode!=='shape';
